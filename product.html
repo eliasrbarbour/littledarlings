@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/img/brand/kid-magenta.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,100,1;1,9..144,400..700,100,1&family=DM+Sans:opsz,wght@9..40,400..800&family=Baloo+Bhaijaan+2:wght@500..800&family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<title>Product · Little Darlings</title>
+</head>
+<body>
+<div id="head"></div>
+<main class="wrap">
+  <p class="crumbs" id="crumbs"></p>
+  <div class="pdp" id="pdp"></div>
+  <section class="sec" aria-labelledby="rel"><div class="sec-head"><h2 id="rel" data-t="p.related">Complete the look</h2></div><div class="grid" id="related"></div></section>
+</main>
+<div id="foot"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var p = LD.byId(new URLSearchParams(location.search).get('id')) || LD.byId('garden');
+  var st = { c: 0, img: 0, size: null, qty: 1, sent: false };
+  var first = p.colours[0]; Object.keys(first.stock).some(function (s) { if (first.stock[s] > 0 && !p.orderIn) { st.size = s; return true; } });
+  function sizeRows() {
+    var rows = p.cat === 'shoes' ? [['22', '13.5 cm', '1 to 2 y'], ['23', '14.2 cm', '2 y'], ['24', '14.9 cm', '2 to 3 y'], ['25', '15.5 cm', '3 y'], ['26', '16.2 cm', '3 to 4 y']]
+      : [['0 to 3M', '56 to 62 cm', '3 to 6 kg'], ['6M', '68 cm', '6 to 8 kg'], ['12M', '80 cm', '9 to 11 kg'], ['2Y', '92 cm', '12 to 14 kg'], ['3Y', '98 cm', '14 to 16 kg'], ['4Y', '104 cm', '16 to 18 kg'], ['6Y', '116 cm', '19 to 22 kg']];
+    return rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('');
+  }
+  window.renderPage = function () {
+    var c = p.colours[st.c], cat = LD.cat(p.cat), name = LD.L(p.name), I = LD.ic;
+    document.title = name + ' · Little Darlings';
+    document.getElementById('crumbs').innerHTML = '<a href="index.html">' + LD.t('cr.home') + '</a> / <a href="shop.html?cat=' + p.cat + '">' + LD.L(cat) + '</a> / ' + LD.esc(name);
+    var n = st.size ? c.stock[st.size] : 0, ok = !!st.size && n > 0;
+    var thumbs = c.imgs.map(function (src, i) { return { src: src, i: i }; });
+    var gallery = '<div class="gallery" style="--tint:' + cat.tint + '"><div class="thumbs">' + thumbs.map(function (t) { return '<button type="button" data-img="' + t.i + '" aria-pressed="' + (st.img === t.i) + '" aria-label="' + LD.t('p.photo', { n: t.i + 1 }) + '"><img src="' + t.src + '" alt=""></button>'; }).join('') +
+      p.colours.filter(function (x, i) { return i !== st.c; }).map(function (x) { return '<button type="button" data-col="' + p.colours.indexOf(x) + '" aria-label="' + LD.esc(LD.L(x)) + '"><img src="' + x.imgs[0] + '" alt=""></button>'; }).join('') + '</div>' +
+      '<div class="stage" id="stage" title="' + LD.t('p.zoom') + '">' + (p.orderIn ? '<span class="badge b-orderin">' + LD.t('b.orderin') + '</span>' : p.isNew ? '<span class="badge">' + LD.t('b.new') + '</span>' : '') + '<img src="' + c.imgs[st.img] + '" alt="' + LD.esc(name + ', ' + LD.L(c)) + '"></div></div>';
+    var colours = '<div class="opt"><div class="opt-head"><b>' + LD.t('p.colour') + ': ' + LD.esc(LD.L(c)) + '</b><span style="color:var(--ink-2);font-size:14px">' + (p.colours.length > 1 ? LD.t('p.ncol', { n: p.colours.length }) : '') + '</span></div><div class="colours" role="group" aria-label="' + LD.t('p.colour') + '">' +
+      p.colours.map(function (x, i) { return '<button class="colour" type="button" data-c="' + i + '" style="--hex:' + x.hex + '" aria-pressed="' + (i === st.c) + '" aria-label="' + LD.esc(LD.L(x)) + '" title="' + LD.esc(LD.L(x)) + '"></button>'; }).join('') + '</div></div>';
+    var waText;
+    var right;
+    if (p.orderIn) {
+      waText = LD.t('wa.req', { name: name, colour: LD.L(c) });
+      right = '<p class="eyebrow">' + LD.L(cat) + '</p><h1>' + LD.esc(name) + '</h1>' +
+        '<div class="req-box"><b>' + LD.t('p.req') + '</b><span style="color:var(--ink-2)">' + LD.t('p.reqp', { t: LD.L(p.leadTime) }) + '</span></div>' + colours +
+        '<div class="opt"><div class="opt-head"><b>' + LD.t('p.sizes') + '</b></div><p style="margin:8px 0 0;color:var(--ink-2)">' + Object.keys(c.stock).join(' · ') + '</p></div>' +
+        '<a class="btn btn-wa btn-block" style="margin-top:22px;min-height:58px" target="_blank" rel="noopener" href="' + LD.waLink(waText) + '">' + I.wa('#0B3D1F') + LD.t('p.askwa') + '</a>' +
+        '<p style="font-size:13.5px;color:var(--ink-2);text-align:center;margin:8px 0 0">' + LD.t('p.opens') + ' “' + LD.esc(waText) + '”</p>' +
+        '<div class="panel" style="margin-top:20px">' + (st.sent ? '<div class="ok-box" role="status"><b style="font-size:18px;display:block">' + LD.t('p.thanks') + '</b>' + LD.t('p.thanksp') + '</div>' :
+        '<h2 style="font-size:26px;margin-bottom:6px">' + LD.t('p.callback') + '</h2><p style="margin:0 0 14px;color:var(--ink-2)">' + LD.t('p.callbackp') + '</p><form class="form" id="reqForm"><label>' + LD.t('co.name') + '<input required autocomplete="name"></label><label>' + LD.t('co.phone') + '<input required type="tel" placeholder="+961" autocomplete="tel"></label><label>' + LD.t('p.size') + '<select>' + Object.keys(c.stock).map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label><label>' + LD.t('p.notes') + '<textarea rows="2"></textarea></label><button class="btn btn-primary">' + LD.t('p.send') + '</button></form>') + '</div>' +
+        '<details class="acc" open style="margin-top:22px"><summary>' + LD.t('p.how') + '</summary><ol><li>' + LD.t('p.how1') + '</li><li>' + LD.t('p.how2') + '</li><li>' + LD.t('p.how3', { t: LD.L(p.leadTime) }) + '</li></ol></details>' +
+        '<details class="acc"><summary>' + LD.t('p.details') + '</summary><p>' + LD.esc(LD.L(p.desc)) + '</p></details>';
+    } else {
+      waText = LD.t('wa.order', { name: name, colour: LD.L(c), size: st.size || '?', price: '$' + p.price });
+      var sizes = Object.keys(c.stock).map(function (s) { var q = c.stock[s]; return '<button class="size" type="button" data-s="' + s + '" aria-pressed="' + (st.size === s) + '"' + (q ? '' : ' disabled aria-label="' + s + ', ' + LD.t('p.soldout') + '"') + '>' + s + (q && q <= 2 ? '<i class="low" aria-hidden="true"></i>' : '') + '</button>'; }).join('');
+      var stock = !st.size ? '<p class="stock" style="color:var(--ink-2)">' + LD.t('p.pick') + '</p>' : n <= 2 ? '<p class="stock low">' + LD.t('p.low', { n: n, c: LD.L(c), s: st.size }) + '</p>' : '<p class="stock ok">' + LD.t('p.ok') + '</p>';
+      right = '<p class="eyebrow">' + LD.L(cat) + ' · ' + LD.t('p.ages', { a: p.ages.replace('-', ' – ') }) + '</p><h1>' + LD.esc(name) + '</h1>' +
+        '<div class="price"><b>' + LD.money(p.price) + '</b>' + (p.was ? '<s>' + LD.money(p.was) + '</s>' : '') + '<small>≈ ' + LD.lbp(p.price) + '</small></div>' +
+        '<p style="color:var(--ink-2);margin:14px 0 0">' + LD.esc(LD.L(p.desc)) + '</p>' + colours +
+        '<div class="opt"><div class="opt-head"><b>' + LD.t('p.size') + ': ' + (st.size || LD.t('p.choose')) + '</b><a href="#guide" class="link-arrow" style="font-size:14px">' + LD.t('p.guide') + '</a></div><div class="sizes" role="group" aria-label="' + LD.t('p.size') + '">' + sizes + '</div>' + stock + '</div>' +
+        '<div class="buy"><div class="qty"><button type="button" id="dec" aria-label="' + LD.t('a.less') + '">−</button><span aria-live="polite">' + st.qty + '</span><button type="button" id="inc" aria-label="' + LD.t('a.more') + '">+</button></div><button class="btn btn-primary" style="flex:1;min-height:56px" id="add"' + (ok ? '' : ' disabled') + '>' + (ok ? LD.t('p.add', { p: LD.money(p.price * st.qty) }) : LD.t('p.choosefirst')) + '</button></div>' +
+        '<a class="btn btn-soft-wa btn-block" style="margin-top:10px" target="_blank" rel="noopener" href="' + LD.waLink(waText) + '">' + I.wa('#14612F') + LD.t('p.wa') + '</a>' +
+        '<p style="font-size:13.5px;color:var(--ink-2);text-align:center;margin:8px 0 0">' + LD.t('p.opens') + ' “' + LD.esc(waText) + '”</p>' +
+        '<div class="promise"><div>' + I.cash + LD.t('p.pr1') + '</div><div>' + I.truck + LD.t('p.pr2') + '</div><div>' + I.swap + LD.t('p.pr3') + '</div></div>' +
+        '<details class="acc" id="guide" style="margin-top:22px"' + (location.hash === '#guide' ? ' open' : '') + '><summary>' + LD.t('p.guide') + '</summary><table class="size-guide"><thead><tr><th>' + LD.t('p.size') + '</th><th>' + (p.cat === 'shoes' ? LD.t('p.foot') : LD.t('p.height')) + '</th><th>' + (p.cat === 'shoes' ? LD.t('p.age') : LD.t('p.weight')) + '</th></tr></thead><tbody>' + sizeRows() + '</tbody></table></details>' +
+        '<details class="acc"><summary>' + LD.t('p.care') + '</summary><p>' + LD.t('p.carep') + '</p></details>' +
+        '<details class="acc"><summary>' + LD.t('p.delivery') + '</summary><p>' + LD.t('p.deliveryp') + '</p></details>';
+    }
+    document.getElementById('pdp').innerHTML = gallery + '<div>' + right + '</div>';
+    document.querySelectorAll('.colour').forEach(function (b) { b.onclick = function () { pick(+b.dataset.c); }; });
+    document.querySelectorAll('.thumbs [data-img]').forEach(function (b) { b.onclick = function () { st.img = +b.dataset.img; renderPage(); }; });
+    document.querySelectorAll('.thumbs [data-col]').forEach(function (b) { b.onclick = function () { pick(+b.dataset.col); }; });
+    document.querySelectorAll('.size').forEach(function (b) { b.onclick = function () { st.size = b.dataset.s; renderPage(); }; });
+    var stg = document.getElementById('stage');
+    stg.onclick = function () { stg.classList.toggle('zoom'); };
+    stg.onmousemove = function (e) { var r = stg.getBoundingClientRect(); stg.querySelector('img').style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%'; };
+    var d = document.getElementById('dec'), i = document.getElementById('inc'), a = document.getElementById('add'), f = document.getElementById('reqForm');
+    if (d) d.onclick = function () { st.qty = Math.max(1, st.qty - 1); renderPage(); };
+    if (i) i.onclick = function () { st.qty = Math.min(9, st.qty + 1); renderPage(); };
+    if (a) a.onclick = function () { if (ok) LD.addToBag(p.id, c.id, st.size, st.qty); };
+    if (f) f.onsubmit = function (e) { e.preventDefault(); st.sent = true; renderPage(); };
+    var rel = LD.PRODUCTS.filter(function (x) { return x.id !== p.id && (x.cat === p.cat || x.christmas); }).slice(0, 4);
+    var rg = document.getElementById('related'); rg.innerHTML = rel.map(LD.cardHTML).join(''); LD.bindCards(rg);
+  };
+  function pick(i) { var c = p.colours[i]; st.c = i; st.img = 0; if (st.size && !(c.stock[st.size] > 0)) st.size = null; renderPage(); }
+})();
+</script>
+</body>
+</html>

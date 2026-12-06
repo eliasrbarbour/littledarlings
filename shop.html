@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/img/brand/kid-magenta.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,100,1;1,9..144,400..700,100,1&family=DM+Sans:opsz,wght@9..40,400..800&family=Baloo+Bhaijaan+2:wght@500..800&family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<title>Shop · Little Darlings</title>
+</head>
+<body>
+<div id="head"></div>
+<main class="wrap">
+  <p class="crumbs"><a href="index.html" data-t="cr.home">Home</a> / <span data-t="cr.shop">Shop</span></p>
+  <div class="shop-head">
+    <div><h1 id="title"></h1><p id="count" style="margin:6px 0 0;color:var(--ink-2)"></p></div>
+    <label style="display:flex;align-items:center;gap:10px;font-weight:700"><span data-t="sh.sort">Sort by</span> <select class="sel" id="sort"></select></label>
+  </div>
+  <div class="cat-tabs" id="tabs" role="group" aria-label="Category"></div>
+  <div class="shop-layout">
+    <aside class="filters" aria-label="Filters">
+      <fieldset><legend data-t="sh.size">Size</legend><div class="size-pills" id="sizes"></div></fieldset>
+      <fieldset><legend data-t="sh.colour">Colour</legend><div class="swatches" id="cols" style="flex-wrap:wrap;gap:10px"></div></fieldset>
+      <fieldset><legend data-t="sh.price">Price</legend><div id="prices"></div></fieldset>
+      <fieldset><legend data-t="sh.avail">Availability</legend>
+        <label class="check"><input type="checkbox" id="inStock"><span data-t="sh.instock">In stock, ready to deliver</span></label>
+        <label class="check"><input type="checkbox" id="sale"><span data-t="sh.sale">On sale</span></label>
+        <label class="check"><input type="checkbox" id="req" checked><span data-t="sh.req">Show order-in pieces (price on request)</span></label>
+      </fieldset>
+      <button class="btn btn-ghost" id="clear" style="min-height:44px" data-t="sh.clear">Clear filters</button>
+    </aside>
+    <div><div class="grid" id="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></div>
+  </div>
+</main>
+<div id="foot"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var st = { cat: q.get('cat') || 'all', tag: q.get('tag'), sizes: [], cols: [], price: null, inStock: false, sale: false, req: true, sort: 'new' };
+  var COLS = [['pink', '#E8A0B8', ['dots', 'pink', 'blush', 'fuchsia', 'rose', 'berry']], ['red', '#D9483B', ['poppy', 'red']], ['blue', '#4C6FC4', ['cornflower', 'navy', 'sky', 'denim', 'aqua']], ['green', '#2F6B45', ['meadow']], ['neutral', '#E6D9C4', ['ivory', 'champagne', 'cream', 'stars', 'cloud', 'camel', 'teddy', 'white', 'silver', 'peach', 'stripe']], ['orange', '#E5562B', ['orange']]];
+  var PR = [['u20', 0, 20], ['20to30', 20, 30], ['o30', 30, 999]];
+  function match(p) {
+    if (st.cat === 'orderin') { if (!p.orderIn) return false; }
+    else if (st.cat !== 'all' && p.cat !== st.cat) return false;
+    if (st.tag === 'christmas' && !p.christmas) return false;
+    if (!st.req && p.orderIn) return false;
+    if (st.sale && !p.was) return false;
+    if (st.inStock && p.orderIn) return false;
+    if (st.sizes.length && !p.colours.some(function (c) { return st.sizes.some(function (s) { return c.stock[s] > 0; }); })) return false;
+    if (st.cols.length && !p.colours.some(function (c) { return st.cols.some(function (k) { return COLS.find(function (x) { return x[0] === k; })[2].indexOf(c.id) > -1; }); })) return false;
+    if (st.price) { var r = PR.find(function (x) { return x[0] === st.price; }); if (p.price === null || p.price < r[1] || p.price >= r[2]) return false; }
+    return true;
+  }
+  window.renderPage = function () {
+    var list = LD.PRODUCTS.filter(match);
+    if (st.sort === 'low') list.sort(function (a, b) { return (a.price ?? 999) - (b.price ?? 999); });
+    if (st.sort === 'high') list.sort(function (a, b) { return (b.price ?? -1) - (a.price ?? -1); });
+    if (st.sort === 'new') list.sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); });
+    var c = LD.cat(st.cat);
+    document.getElementById('title').textContent = st.tag === 'christmas' ? LD.t('sh.xmas') : c ? LD.L(c) : LD.t('sh.all');
+    document.getElementById('count').textContent = LD.t('sh.count', { n: list.length });
+    document.title = document.getElementById('title').textContent + ' · Little Darlings';
+    var sort = document.getElementById('sort');
+    sort.innerHTML = [['new', 'sh.s1'], ['low', 'sh.s2'], ['high', 'sh.s3']].map(function (o) { return '<option value="' + o[0] + '"' + (st.sort === o[0] ? ' selected' : '') + '>' + LD.t(o[1]) + '</option>'; }).join('');
+    sort.onchange = function () { st.sort = sort.value; renderPage(); };
+    document.getElementById('tabs').innerHTML = [{ id: 'all' }].concat(LD.CATS).map(function (t) { return '<button class="tab" type="button" data-c="' + t.id + '" aria-pressed="' + (st.cat === t.id && !st.tag) + '">' + (t.id === 'all' ? LD.t('sh.all') : LD.L(t)) + '</button>'; }).join('');
+    document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { st.cat = b.dataset.c; st.tag = null; history.replaceState(null, '', 'shop.html' + (st.cat === 'all' ? '' : '?cat=' + st.cat)); renderPage(); }; });
+    var sizes = ['0M', '3M', '6M', '12M', '18M', '1Y', '2Y', '3Y', '4Y', '5Y', '6Y', '8Y', '22', '24', '26'];
+    document.getElementById('sizes').innerHTML = sizes.map(function (s) { return '<button class="pill" type="button" aria-pressed="' + (st.sizes.indexOf(s) > -1) + '">' + s + '</button>'; }).join('');
+    document.querySelectorAll('#sizes .pill').forEach(function (b) { b.onclick = function () { var s = b.textContent, i = st.sizes.indexOf(s); if (i > -1) st.sizes.splice(i, 1); else st.sizes.push(s); renderPage(); }; });
+    document.getElementById('cols').innerHTML = COLS.map(function (k) { return '<button class="sw" type="button" style="--hex:' + k[1] + ';width:32px;height:32px" aria-label="' + LD.t('col.' + k[0]) + '" title="' + LD.t('col.' + k[0]) + '" aria-pressed="' + (st.cols.indexOf(k[0]) > -1) + '" data-k="' + k[0] + '"></button>'; }).join('');
+    document.querySelectorAll('#cols .sw').forEach(function (b) { b.onclick = function () { var k = b.dataset.k, i = st.cols.indexOf(k); if (i > -1) st.cols.splice(i, 1); else st.cols.push(k); renderPage(); }; });
+    document.getElementById('prices').innerHTML = PR.map(function (r) { return '<label class="check"><input type="radio" name="pr" value="' + r[0] + '"' + (st.price === r[0] ? ' checked' : '') + '>' + LD.t('pr.' + r[0]) + '</label>'; }).join('');
+    document.querySelectorAll('#prices input').forEach(function (b) { b.onchange = function () { st.price = b.value; renderPage(); }; });
+    ['inStock', 'sale', 'req'].forEach(function (k) { var el = document.getElementById(k); el.checked = st[k]; el.onchange = function () { st[k] = el.checked; renderPage(); }; });
+    document.getElementById('clear').onclick = function () { st.sizes = []; st.cols = []; st.price = null; st.inStock = false; st.sale = false; st.req = true; renderPage(); };
+    var g = document.getElementById('grid');
+    g.innerHTML = list.length ? list.map(LD.cardHTML).join('') : '<div class="empty"><b>' + LD.t('sh.none') + '</b></div>';
+    LD.bindCards(g);
+  };
+})();
+</script>
+</body>
+</html>
