@@ -48,8 +48,20 @@
   /* chrome */
   function header() {
     const here = location.pathname.split('/').pop() || 'index.html', cat = new URLSearchParams(location.search).get('cat');
+    const mega = (id) => {
+      const list = LD.PRODUCTS.filter((p) => LD.inCat(p, id)), c = LD.cat(id);
+      const types = LD.TYPES.map((t) => [t, list.filter((p) => p.type === t.id).length]).filter((x) => x[1]);
+      const brands = LD.BRANDS.filter((b) => list.some((p) => p.brand === b.id));
+      return '<div class="mega"><div class="wrap mega-in">' +
+        '<div><h5>' + LD.t('mg.types') + '</h5>' + types.map(([t, n]) => '<a href="shop.html?cat=' + id + '&type=' + t.id + '">' + LD.L(t) + ' <small>' + n + '</small></a>').join('') + '</div>' +
+        '<div><h5>' + LD.t('mg.brands') + '</h5>' + brands.map((b) => '<a href="shop.html?cat=' + id + '&brand=' + b.id + '"><bdi>' + b.name + '</bdi></a>').join('') + '</div>' +
+        '<a class="mega-card" href="shop.html?cat=' + id + '" style="--tint:' + c.tint + ';--c:' + c.color + '"><img src="assets/img/brand/kid-' + c.kid + '.png" alt=""><span>' + LD.t('mg.all', { c: LD.L(c) }) + ' →</span></a>' +
+        '</div></div>';
+    };
+    const brandMega = '<div class="mega"><div class="wrap mega-brands">' + LD.BRANDS.map((b) => '<a href="shop.html?brand=' + b.id + '" style="background:' + b.bg + '">' + LD.wordmark(b) + '<small>' + LD.L(b.tag) + '</small></a>').join('') + '</div></div>';
     const nav = [['girls', 'nav.girls'], ['boys', 'nav.boys'], ['baby', 'nav.baby'], ['outerwear', 'nav.outerwear'], ['shoes', 'nav.shoes']]
-      .map(([id, k]) => '<a href="shop.html?cat=' + id + '"' + (here === 'shop.html' && cat === id ? ' aria-current="page"' : '') + '>' + LD.t(k) + '</a>').join('');
+      .map(([id, k]) => '<div class="nav-item"><a href="shop.html?cat=' + id + '"' + (here === 'shop.html' && cat === id ? ' aria-current="page"' : '') + '>' + LD.t(k) + '</a>' + mega(id) + '</div>').join('') +
+      '<div class="nav-item"><a href="index.html#brands">' + LD.t('nav.brands') + '</a>' + brandMega + '</div>';
     return '<div class="marquee" aria-label="' + LD.t('mq.label') + '"><div class="track">' + [0, 1].map(() => ['mq.1', 'mq.2', 'mq.3', 'mq.4', 'mq.5'].map((k) => '<span>' + LD.t(k) + '</span>').join('')).join('') + '</div></div>' +
       '<header class="site-head"><div class="wrap head-row">' +
       '<button class="icon-btn menu-btn" aria-label="' + LD.t('a.menu') + '" aria-expanded="false" id="menuBtn">' + ic.menu + '</button>' +
@@ -88,7 +100,7 @@
     const sw = p.colours.length > 1 ? '<div class="swatches" role="group" aria-label="' + LD.t('a.colours') + '">' + p.colours.map((s, i) => '<button class="sw" type="button" style="--hex:' + s.hex + '" aria-label="' + LD.esc(LD.L(s)) + '" title="' + LD.esc(LD.L(s)) + '" aria-pressed="' + (i === 0) + '" data-i="' + i + '"></button>').join('') + '</div>' : '';
     const quick = p.orderIn ? '' : '<div class="quick" aria-label="' + LD.t('a.quick') + '">' + Object.keys(c.stock).map((s) => '<button type="button" data-size="' + s + '"' + (c.stock[s] ? '' : ' disabled') + '>' + s + '</button>').join('') + '</div>';
     return '<article class="card" data-id="' + p.id + '" style="--tint:' + cat.tint + '"><a class="pic" href="product.html?id=' + p.id + '" aria-label="' + LD.esc(LD.L(p.name)) + '">' + badge + '<img src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name) + ', ' + LD.L(c)) + '" loading="lazy"></a>' + quick +
-      '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' + price + sw + '</article>';
+      (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' + price + sw + '</article>';
   };
   LD.bindCards = (root) => {
     root.querySelectorAll('.card').forEach((card) => {

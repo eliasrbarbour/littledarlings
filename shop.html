@@ -20,6 +20,7 @@
   <div class="cat-tabs" id="tabs" role="group" aria-label="Type"></div>
   <div class="shop-layout">
     <aside class="filters" aria-label="Filters">
+      <fieldset><legend data-t="sh.brand">Brand</legend><div id="brands"></div></fieldset>
       <fieldset><legend data-t="sh.size">Size</legend><div class="size-pills" id="sizes"></div></fieldset>
       <fieldset><legend data-t="sh.colour">Colour</legend><div class="swatches" id="cols" style="flex-wrap:wrap;gap:10px"></div></fieldset>
       <fieldset><legend data-t="sh.price">Price</legend><div id="prices"></div></fieldset>
@@ -40,12 +41,13 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var st = { cat: q.get('cat') || 'all', tag: q.get('tag'), type: q.get('type') || 'all', sizes: [], cols: [], price: null, inStock: false, sale: false, req: true, sort: 'new' };
+  var st = { cat: q.get('cat') || 'all', tag: q.get('tag'), type: q.get('type') || 'all', brands: q.get('brand') ? [q.get('brand')] : [], sizes: [], cols: [], price: null, inStock: false, sale: false, req: true, sort: 'new' };
   var COLS = [['pink', '#E8A0B8', ['dots', 'pink', 'blush', 'fuchsia', 'rose', 'berry']], ['red', '#D9483B', ['poppy', 'red']], ['blue', '#4C6FC4', ['cornflower', 'navy', 'sky', 'denim', 'aqua']], ['green', '#2F6B45', ['meadow']], ['neutral', '#E6D9C4', ['ivory', 'champagne', 'cream', 'stars', 'cloud', 'camel', 'teddy', 'white', 'silver', 'peach', 'stripe']], ['orange', '#E5562B', ['orange']]];
   var PR = [['u20', 0, 20], ['20to30', 20, 30], ['o30', 30, 999]];
   function match(p) {
     if (!LD.inCat(p, st.cat)) return false;
     if (st.type !== 'all' && p.type !== st.type) return false;
+    if (st.brands.length && st.brands.indexOf(p.brand) < 0) return false;
     if (st.tag === 'christmas' && !p.christmas) return false;
     if (!st.req && p.orderIn) return false;
     if (st.sale && !p.was) return false;
@@ -61,19 +63,23 @@
     if (st.sort === 'high') list.sort(function (a, b) { return (b.price ?? -1) - (a.price ?? -1); });
     if (st.sort === 'new') list.sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); });
     var c = LD.cat(st.cat);
-    document.getElementById('title').textContent = st.tag === 'christmas' ? LD.t('sh.xmas') : c ? LD.L(c) : LD.t('sh.all');
+    var b1 = st.brands.length === 1 && st.cat === 'all' ? LD.brand(st.brands[0]) : null;
+    document.getElementById('title').textContent = st.tag === 'christmas' ? LD.t('sh.xmas') : b1 ? b1.name : c ? LD.L(c) : LD.t('sh.all');
     document.getElementById('count').textContent = LD.t('sh.count', { n: list.length });
     document.title = document.getElementById('title').textContent + ' · Little Darlings';
     var sort = document.getElementById('sort');
     sort.innerHTML = [['new', 'sh.s1'], ['low', 'sh.s2'], ['high', 'sh.s3']].map(function (o) { return '<option value="' + o[0] + '"' + (st.sort === o[0] ? ' selected' : '') + '>' + LD.t(o[1]) + '</option>'; }).join('');
     sort.onchange = function () { st.sort = sort.value; renderPage(); };
     // Type chips: the menu already picks the category, so this row only splits it by type.
-    var base = LD.PRODUCTS.filter(function (p) { return LD.inCat(p, st.cat) && (st.tag !== 'christmas' || p.christmas); });
+    var base = LD.PRODUCTS.filter(function (p) { return LD.inCat(p, st.cat) && (st.tag !== 'christmas' || p.christmas) && (!st.brands.length || st.brands.indexOf(p.brand) > -1); });
     var types = LD.TYPES.map(function (t) { return { t: t, n: base.filter(function (p) { return p.type === t.id; }).length }; }).filter(function (x) { return x.n; });
     var tabs = document.getElementById('tabs');
     tabs.hidden = types.length < 2;
     tabs.innerHTML = [{ t: { id: 'all' }, n: base.length }].concat(types).map(function (x) { return '<button class="tab" type="button" data-ty="' + x.t.id + '" aria-pressed="' + (st.type === x.t.id) + '">' + (x.t.id === 'all' ? LD.t('sh.alltypes') : LD.L(x.t)) + ' <span class="tab-n">' + x.n + '</span></button>'; }).join('');
     tabs.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { st.type = b.dataset.ty; var u = new URLSearchParams(location.search); if (st.type === 'all') u.delete('type'); else u.set('type', st.type); history.replaceState(null, '', 'shop.html' + (u.toString() ? '?' + u : '')); renderPage(); }; });
+    var inCat = LD.PRODUCTS.filter(function (p) { return LD.inCat(p, st.cat); });
+    document.getElementById('brands').innerHTML = LD.BRANDS.map(function (b) { var n = inCat.filter(function (p) { return p.brand === b.id; }).length; return n ? '<label class="check"><input type="checkbox" value="' + b.id + '"' + (st.brands.indexOf(b.id) > -1 ? ' checked' : '') + '><bdi>' + b.name + '</bdi> <small style="color:var(--ink-2)">' + n + '</small></label>' : ''; }).join('');
+    document.querySelectorAll('#brands input').forEach(function (el) { el.onchange = function () { var i = st.brands.indexOf(el.value); if (i > -1) st.brands.splice(i, 1); else st.brands.push(el.value); renderPage(); }; });
     var sizes = ['0M', '3M', '6M', '12M', '18M', '1Y', '2Y', '3Y', '4Y', '5Y', '6Y', '8Y', '22', '24', '26'];
     document.getElementById('sizes').innerHTML = sizes.map(function (s) { return '<button class="pill" type="button" aria-pressed="' + (st.sizes.indexOf(s) > -1) + '">' + s + '</button>'; }).join('');
     document.querySelectorAll('#sizes .pill').forEach(function (b) { b.onclick = function () { var s = b.textContent, i = st.sizes.indexOf(s); if (i > -1) st.sizes.splice(i, 1); else st.sizes.push(s); renderPage(); }; });
@@ -82,7 +88,7 @@
     document.getElementById('prices').innerHTML = PR.map(function (r) { return '<label class="check"><input type="radio" name="pr" value="' + r[0] + '"' + (st.price === r[0] ? ' checked' : '') + '>' + LD.t('pr.' + r[0]) + '</label>'; }).join('');
     document.querySelectorAll('#prices input').forEach(function (b) { b.onchange = function () { st.price = b.value; renderPage(); }; });
     ['inStock', 'sale', 'req'].forEach(function (k) { var el = document.getElementById(k); el.checked = st[k]; el.onchange = function () { st[k] = el.checked; renderPage(); }; });
-    document.getElementById('clear').onclick = function () { st.sizes = []; st.cols = []; st.price = null; st.inStock = false; st.sale = false; st.req = true; st.type = 'all'; renderPage(); };
+    document.getElementById('clear').onclick = function () { st.sizes = []; st.cols = []; st.price = null; st.inStock = false; st.sale = false; st.req = true; st.type = 'all'; st.brands = []; renderPage(); };
     var g = document.getElementById('grid');
     g.innerHTML = list.length ? list.map(LD.cardHTML).join('') : '<div class="empty"><b>' + LD.t('sh.none') + '</b></div>';
     LD.bindCards(g);

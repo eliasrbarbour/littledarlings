@@ -148,3 +148,21 @@ LD.TYPES = [
   LD.PRODUCTS.forEach(function (p) { p.type = type[p.id]; p.also = also[p.id] || []; });
 })();
 LD.inCat = function (p, cat) { return cat === 'all' || (cat === 'orderin' ? !!p.orderIn : p.cat === cat || p.also.indexOf(cat) > -1); };
+
+// Brands (sample names, to be replaced with the brands the shop really carries).
+LD.BRANDS = [
+  { id: 'sunday-bloom', name: 'Sunday Bloom', font: 'wonk', bg: '#FCE3F1', ink: '#A3155F', tag: { en: 'Party and occasion dresses', ar: 'فساتين للمناسبات' } },
+  { id: 'petit-nuage', name: 'Petit Nuage', font: 'italic', bg: '#E4ECF8', ink: '#26386B', tag: { en: 'French-style everyday pieces', ar: 'قطع يومية بطابع فرنسي' } },
+  { id: 'moss-pebble', name: 'moss & pebble', font: 'sans', bg: '#E6F0DC', ink: '#2F6B45', tag: { en: 'Soft cotton for babies', ar: 'قطن ناعم للرضّع' } },
+  { id: 'puddle', name: 'PUDDLE & CO.', font: 'caps', bg: '#FEE6D3', ink: '#B3471B', tag: { en: 'Coats for every weather', ar: 'جاكيتات لكل طقس' } },
+  { id: 'tiny-toes', name: 'Tiny Toes', font: 'round', bg: '#EFE5F5', ink: '#6B3685', tag: { en: 'Shoes from first steps up', ar: 'أحذية من أول خطوة' } },
+  { id: 'cedar-kids', name: 'Cedar Kids', font: 'serif', bg: '#FBF0D2', ink: '#7A5A12', tag: { en: 'Made in Lebanon', ar: 'صُنع في لبنان' } }
+];
+(function () {
+  var b = { garden: 'sunday-bloom', eyelet: 'sunday-bloom', velvet: 'sunday-bloom', starry: 'petit-nuage', breton: 'petit-nuage', peplum: 'petit-nuage', bonjour: 'petit-nuage',
+    chambray: 'cedar-kids', reindeer: 'cedar-kids', fleece: 'cedar-kids', ruffle: 'cedar-kids', dotromper: 'moss-pebble', bodysuit: 'moss-pebble', wrap: 'moss-pebble', sleepsuit: 'moss-pebble',
+    coat: 'puddle', puffer: 'puddle', vest: 'puddle', rain: 'puddle', flats: 'tiny-toes', sandals: 'tiny-toes', slippers: 'tiny-toes' };
+  LD.PRODUCTS.forEach(function (p) { p.brand = b[p.id]; });
+})();
+LD.brand = function (id) { return LD.BRANDS.find(function (x) { return x.id === id; }); };
+LD.wordmark = function (b, size) { return '<span class="wm wm-' + b.font + '" style="color:' + b.ink + (size ? ';font-size:' + size : '') + '">' + b.name + '</span>'; };

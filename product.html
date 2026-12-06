@@ -25,6 +25,7 @@
   var p = LD.byId(new URLSearchParams(location.search).get('id')) || LD.byId('garden');
   var st = { c: 0, img: 0, size: null, qty: 1, sent: false };
   var first = p.colours[0]; Object.keys(first.stock).some(function (s) { if (first.stock[s] > 0 && !p.orderIn) { st.size = s; return true; } });
+  function brandLink() { var b = LD.brand(p.brand); return b ? '<a class="pd-brand" href="shop.html?brand=' + b.id + '" style="background:' + b.bg + '">' + LD.wordmark(b) + '</a>' : ''; }
   function sizeRows() {
     var rows = p.cat === 'shoes' ? [['22', '13.5 cm', '1 to 2 y'], ['23', '14.2 cm', '2 y'], ['24', '14.9 cm', '2 to 3 y'], ['25', '15.5 cm', '3 y'], ['26', '16.2 cm', '3 to 4 y']]
       : [['0 to 3M', '56 to 62 cm', '3 to 6 kg'], ['6M', '68 cm', '6 to 8 kg'], ['12M', '80 cm', '9 to 11 kg'], ['2Y', '92 cm', '12 to 14 kg'], ['3Y', '98 cm', '14 to 16 kg'], ['4Y', '104 cm', '16 to 18 kg'], ['6Y', '116 cm', '19 to 22 kg']];
@@ -45,7 +46,7 @@
     var right;
     if (p.orderIn) {
       waText = LD.t('wa.req', { name: name, colour: LD.L(c) });
-      right = '<p class="eyebrow">' + LD.L(cat) + '</p><h1>' + LD.esc(name) + '</h1>' +
+      right = brandLink() + '<p class="eyebrow">' + LD.L(cat) + '</p><h1>' + LD.esc(name) + '</h1>' +
         '<div class="req-box"><b>' + LD.t('p.req') + '</b><span style="color:var(--ink-2)">' + LD.t('p.reqp', { t: LD.L(p.leadTime) }) + '</span></div>' + colours +
         '<div class="opt"><div class="opt-head"><b>' + LD.t('p.sizes') + '</b></div><p style="margin:8px 0 0;color:var(--ink-2)">' + Object.keys(c.stock).join(' · ') + '</p></div>' +
         '<a class="btn btn-wa btn-block" style="margin-top:22px;min-height:58px" target="_blank" rel="noopener" href="' + LD.waLink(waText) + '">' + I.wa('#0B3D1F') + LD.t('p.askwa') + '</a>' +
@@ -58,7 +59,7 @@
       waText = LD.t('wa.order', { name: name, colour: LD.L(c), size: st.size || '?', price: '$' + p.price });
       var sizes = Object.keys(c.stock).map(function (s) { var q = c.stock[s]; return '<button class="size" type="button" data-s="' + s + '" aria-pressed="' + (st.size === s) + '"' + (q ? '' : ' disabled aria-label="' + s + ', ' + LD.t('p.soldout') + '"') + '>' + s + (q && q <= 2 ? '<i class="low" aria-hidden="true"></i>' : '') + '</button>'; }).join('');
       var stock = !st.size ? '<p class="stock" style="color:var(--ink-2)">' + LD.t('p.pick') + '</p>' : n <= 2 ? '<p class="stock low">' + LD.t('p.low', { n: n, c: LD.L(c), s: st.size }) + '</p>' : '<p class="stock ok">' + LD.t('p.ok') + '</p>';
-      right = '<p class="eyebrow">' + LD.L(cat) + ' · ' + LD.t('p.ages', { a: p.ages.replace('-', ' – ') }) + '</p><h1>' + LD.esc(name) + '</h1>' +
+      right = brandLink() + '<p class="eyebrow">' + LD.L(cat) + ' · ' + LD.t('p.ages', { a: p.ages.replace('-', ' – ') }) + '</p><h1>' + LD.esc(name) + '</h1>' +
         '<div class="price"><b>' + LD.money(p.price) + '</b>' + (p.was ? '<s>' + LD.money(p.was) + '</s>' : '') + '<small>≈ ' + LD.lbp(p.price) + '</small></div>' +
         '<p style="color:var(--ink-2);margin:14px 0 0">' + LD.esc(LD.L(p.desc)) + '</p>' + colours +
         '<div class="opt"><div class="opt-head"><b>' + LD.t('p.size') + ': ' + (st.size || LD.t('p.choose')) + '</b><a href="#guide" class="link-arrow" style="font-size:14px">' + LD.t('p.guide') + '</a></div><div class="sizes" role="group" aria-label="' + LD.t('p.size') + '">' + sizes + '</div>' + stock + '</div>' +

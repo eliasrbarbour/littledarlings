@@ -41,6 +41,13 @@
   </div>
 </section>
 
+<section class="sec" id="brands" aria-labelledby="brT">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow" data-t="br.eyebrow">The labels we love</p><h2 id="brT" data-t="br.title">Shop by brand</h2></div><p class="br-note" data-t="br.sample">Sample brand names for the preview.</p></div>
+    <div class="brand-grid" id="brandGrid"></div>
+  </div>
+</section>
+
 <section class="sec" aria-labelledby="new">
   <div class="wrap">
     <div class="sec-head"><div><p class="eyebrow" data-t="n.eyebrow">Peek-a-boo, something new</p><h2 id="new" data-t="n.title">Just landed</h2></div><a class="link-arrow" href="shop.html"><span data-t="n.all">See everything</span><span id="ar1"></span></a></div>
@@ -117,6 +124,12 @@
 <script src="assets/js/app.js"></script>
 <script>
 window.renderPage = function () {
+  document.getElementById('brandGrid').innerHTML = LD.BRANDS.map(function (b) {
+    var items = LD.PRODUCTS.filter(function (p) { return p.brand === b.id; });
+    return '<a class="brand-tile" href="shop.html?brand=' + b.id + '" style="--bg:' + b.bg + ';--ink:' + b.ink + '">' +
+      '<div class="bt-pics">' + items.slice(0, 3).map(function (p) { return '<img src="' + p.colours[0].imgs[0] + '" alt="" loading="lazy">'; }).join('') + '</div>' +
+      LD.wordmark(b) + '<small>' + LD.L(b.tag) + '</small><span class="bt-n">' + LD.t('sh.count', { n: items.length }) + ' →</span></a>';
+  }).join('');
   var I = LD.ic;
   document.getElementById('f1').innerHTML = I.cash + LD.t('fact.cod');
   document.getElementById('f2').innerHTML = I.phone + 'Whish · OMT';
