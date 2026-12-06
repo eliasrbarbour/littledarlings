@@ -15,11 +15,16 @@
   <p class="crumbs"><a href="index.html" data-t="cr.home">Home</a> / <span data-t="cr.shop">Shop</span></p>
   <div class="shop-head">
     <div><h1 id="title"></h1><p id="count" style="margin:6px 0 0;color:var(--ink-2)"></p></div>
-    <label style="display:flex;align-items:center;gap:10px;font-weight:700"><span data-t="sh.sort">Sort by</span> <select class="sel" id="sort"></select></label>
+    <div class="shop-tools">
+      <button class="f-btn" type="button" id="fBtn" aria-controls="filters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="sh.filters">Filters</span><span class="f-n" id="fN"></span></button>
+      <label class="sort-l"><span data-t="sh.sort">Sort by</span> <select class="sel" id="sort"></select></label>
+    </div>
   </div>
   <div class="cat-tabs" id="tabs" role="group" aria-label="Type"></div>
   <div class="shop-layout">
-    <aside class="filters" aria-label="Filters">
+    <div class="f-back" id="fBack"></div>
+    <aside class="filters" id="filters" aria-label="Filters">
+      <div class="sheet-head"><b data-t="sh.filters">Filters</b><button type="button" class="icon-btn" id="fClose" aria-label="Close">✕</button></div>
       <fieldset><legend data-t="sh.brand">Brand</legend><div id="brands"></div></fieldset>
       <fieldset><legend data-t="sh.size">Size</legend><div class="size-pills" id="sizes"></div></fieldset>
       <fieldset><legend data-t="sh.colour">Colour</legend><div class="swatches" id="cols" style="flex-wrap:wrap;gap:10px"></div></fieldset>
@@ -29,9 +34,9 @@
         <label class="check"><input type="checkbox" id="sale"><span data-t="sh.sale">On sale</span></label>
         <label class="check"><input type="checkbox" id="req" checked><span data-t="sh.req">Show order-in pieces (price on request)</span></label>
       </fieldset>
-      <button class="btn btn-ghost" id="clear" style="min-height:44px" data-t="sh.clear">Clear filters</button>
+      <div class="sheet-foot"><button class="btn btn-ghost" id="clear" type="button" data-t="sh.clear">Clear filters</button><button class="btn btn-primary" id="fApply" type="button"></button></div>
     </aside>
-    <div><div class="grid" id="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div></div>
+    <div><div class="active-chips" id="chips"></div><div class="grid shop-grid" id="grid"></div></div>
   </div>
 </main>
 <div id="foot"></div>
@@ -57,6 +62,16 @@
     if (st.price) { var r = PR.find(function (x) { return x[0] === st.price; }); if (p.price === null || p.price < r[1] || p.price >= r[2]) return false; }
     return true;
   }
+  function sheet(open) {
+    document.getElementById('filters').classList.toggle('open', open);
+    document.getElementById('fBack').classList.toggle('open', open);
+    document.getElementById('fBtn').setAttribute('aria-expanded', open);
+    document.body.classList.toggle('sheet-open', open);
+  }
+  document.getElementById('fBtn').onclick = function () { sheet(true); };
+  document.getElementById('fClose').onclick = document.getElementById('fBack').onclick = function () { sheet(false); };
+  document.getElementById('fApply').onclick = function () { sheet(false); window.scrollTo({ top: document.getElementById('grid').getBoundingClientRect().top + scrollY - 160, behavior: 'smooth' }); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet(false); });
   window.renderPage = function () {
     var list = LD.PRODUCTS.filter(match);
     if (st.sort === 'low') list.sort(function (a, b) { return (a.price ?? 999) - (b.price ?? 999); });
@@ -89,6 +104,21 @@
     document.querySelectorAll('#prices input').forEach(function (b) { b.onchange = function () { st.price = b.value; renderPage(); }; });
     ['inStock', 'sale', 'req'].forEach(function (k) { var el = document.getElementById(k); el.checked = st[k]; el.onchange = function () { st[k] = el.checked; renderPage(); }; });
     document.getElementById('clear').onclick = function () { st.sizes = []; st.cols = []; st.price = null; st.inStock = false; st.sale = false; st.req = true; st.type = 'all'; st.brands = []; renderPage(); };
+    // Active filter chips (also the count on the mobile Filters button)
+    var chips = [];
+    st.brands.forEach(function (id) { chips.push([LD.brand(id).name, function () { st.brands.splice(st.brands.indexOf(id), 1); }]); });
+    st.sizes.forEach(function (z) { chips.push([z, function () { st.sizes.splice(st.sizes.indexOf(z), 1); }]); });
+    st.cols.forEach(function (k) { chips.push([LD.t('col.' + k), function () { st.cols.splice(st.cols.indexOf(k), 1); }]); });
+    if (st.price) chips.push([LD.t('pr.' + st.price), function () { st.price = null; }]);
+    if (st.inStock) chips.push([LD.t('sh.instock'), function () { st.inStock = false; }]);
+    if (st.sale) chips.push([LD.t('sh.sale'), function () { st.sale = false; }]);
+    if (!st.req) chips.push([LD.t('sh.noreq'), function () { st.req = true; }]);
+    var ch = document.getElementById('chips');
+    ch.innerHTML = chips.map(function (c, i) { return '<button type="button" class="chip" data-i="' + i + '"><bdi>' + LD.esc(c[0]) + '</bdi> <span aria-hidden="true">✕</span></button>'; }).join('') + (chips.length > 1 ? '<button type="button" class="chip-clear" id="chipClear">' + LD.t('sh.clear') + '</button>' : '');
+    ch.querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { chips[+b.dataset.i][1](); renderPage(); }; });
+    if (document.getElementById('chipClear')) document.getElementById('chipClear').onclick = function () { document.getElementById('clear').click(); };
+    document.getElementById('fN').textContent = chips.length || '';
+    document.getElementById('fApply').textContent = LD.t('sh.show', { n: list.length });
     var g = document.getElementById('grid');
     g.innerHTML = list.length ? list.map(LD.cardHTML).join('') : '<div class="empty"><b>' + LD.t('sh.none') + '</b></div>';
     LD.bindCards(g);

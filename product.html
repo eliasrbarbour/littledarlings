@@ -84,6 +84,17 @@
     if (i) i.onclick = function () { st.qty = Math.min(9, st.qty + 1); renderPage(); };
     if (a) a.onclick = function () { if (ok) LD.addToBag(p.id, c.id, st.size, st.qty); };
     if (f) f.onsubmit = function (e) { e.preventDefault(); st.sent = true; renderPage(); };
+    // Phone: sticky buy bar while the main button is off screen
+    var main = a || document.querySelector('#pdp .btn-wa'), bar = document.getElementById('mbar');
+    if (!bar) { bar = document.createElement('div'); bar.id = 'mbar'; bar.className = 'mbar'; document.body.appendChild(bar); }
+    if (main) {
+      bar.innerHTML = '<img src="' + c.imgs[0] + '" alt=""><div><b>' + LD.esc(LD.L(p.name)) + '</b><small>' + (p.orderIn ? LD.t('b.orderin') : LD.money(p.price) + (st.size ? ' · ' + st.size : '')) + '</small></div>' +
+        (a ? '<button type="button" class="btn btn-primary">' + LD.esc(a.textContent) + '</button>' : '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + main.getAttribute('href') + '">WhatsApp</a>');
+      var bb = bar.querySelector('button'); if (bb) bb.onclick = function () { if (ok) a.click(); else main.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      if (LD._io) LD._io.disconnect();
+      LD._io = new IntersectionObserver(function (en) { bar.classList.toggle('show', !en[0].isIntersecting && en[0].boundingClientRect.top < innerHeight); });
+      LD._io.observe(main);
+    }
     var rel = LD.PRODUCTS.filter(function (x) { return x.id !== p.id && (x.cat === p.cat || x.christmas); }).slice(0, 4);
     var rg = document.getElementById('related'); rg.innerHTML = rel.map(LD.cardHTML).join(''); LD.bindCards(rg);
   };
