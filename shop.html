@@ -80,7 +80,9 @@
     var c = LD.cat(st.cat);
     var b1 = st.brands.length === 1 && st.cat === 'all' ? LD.brand(st.brands[0]) : null;
     document.getElementById('title').textContent = st.tag === 'christmas' ? LD.t('sh.xmas') : b1 ? b1.name : c ? LD.L(c) : LD.t('sh.all');
-    document.getElementById('count').textContent = LD.t('sh.count', { n: list.length });
+    var ty = LD.TYPES.find(function (t) { return t.id === st.type; });
+    if (ty && !b1 && st.tag !== 'christmas') document.getElementById('title').textContent = LD.L(ty);
+    document.getElementById('count').textContent = (ty && c ? LD.L(c) + ' · ' : '') + LD.t('sh.count', { n: list.length });
     document.title = document.getElementById('title').textContent + ' · Little Darlings';
     var sort = document.getElementById('sort');
     sort.innerHTML = [['new', 'sh.s1'], ['low', 'sh.s2'], ['high', 'sh.s3']].map(function (o) { return '<option value="' + o[0] + '"' + (st.sort === o[0] ? ' selected' : '') + '>' + LD.t(o[1]) + '</option>'; }).join('');
@@ -90,7 +92,17 @@
     var types = LD.TYPES.map(function (t) { return { t: t, n: base.filter(function (p) { return p.type === t.id; }).length }; }).filter(function (x) { return x.n; });
     var tabs = document.getElementById('tabs');
     tabs.hidden = types.length < 2;
-    tabs.innerHTML = [{ t: { id: 'all' }, n: base.length }].concat(types).map(function (x) { return '<button class="tab" type="button" data-ty="' + x.t.id + '" aria-pressed="' + (st.type === x.t.id) + '">' + (x.t.id === 'all' ? LD.t('sh.alltypes') : LD.L(x.t)) + ' <span class="tab-n">' + x.n + '</span></button>'; }).join('');
+    var KC = ['#E11695', '#3A83CB', '#7ACC43', '#9B56B1', '#F68125', '#EE2333'];
+    var first = !tabs.dataset.ready; tabs.dataset.ready = 1;
+    tabs.classList.toggle('intro', first);
+    tabs.innerHTML = [{ t: { id: 'all' }, n: base.length }].concat(types).map(function (x, i) {
+      var col = KC[i % KC.length];
+      return '<button class="tab" type="button" data-ty="' + x.t.id + '" aria-pressed="' + (st.type === x.t.id) + '" style="--k:' + col + ';--d:' + (i * 45) + 'ms">' +
+        '<span class="tab-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + LD.TYPE_ICON[x.t.id] + '</svg><span class="tab-n">' + x.n + '</span></span>' +
+        '<span class="tab-l">' + (x.t.id === 'all' ? LD.t('sh.alltypes') : LD.L(x.t)) + '</span></button>';
+    }).join('');
+    var sel = tabs.querySelector('[aria-pressed=true]');
+    if (sel && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = sel.offsetLeft - tabs.clientWidth / 2 + sel.offsetWidth / 2 - tabs.offsetLeft;
     tabs.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { st.type = b.dataset.ty; var u = new URLSearchParams(location.search); if (st.type === 'all') u.delete('type'); else u.set('type', st.type); history.replaceState(null, '', 'shop.html' + (u.toString() ? '?' + u : '')); renderPage(); }; });
     var inCat = LD.PRODUCTS.filter(function (p) { return LD.inCat(p, st.cat); });
     document.getElementById('brands').innerHTML = LD.BRANDS.map(function (b) { var n = inCat.filter(function (p) { return p.brand === b.id; }).length; return n ? '<label class="check"><input type="checkbox" value="' + b.id + '"' + (st.brands.indexOf(b.id) > -1 ? ' checked' : '') + '><bdi>' + b.name + '</bdi> <small style="color:var(--ink-2)">' + n + '</small></label>' : ''; }).join('');

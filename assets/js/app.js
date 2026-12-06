@@ -103,6 +103,10 @@
       (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' + price + sw + '</article>';
   };
   LD.bindCards = (root) => {
+    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
+      root.querySelectorAll('.card').forEach((card, i) => { card.classList.add('rv'); card.style.setProperty('--rd', (i % 4) * 70 + 'ms'); io.observe(card); });
+    }
     root.querySelectorAll('.card').forEach((card) => {
       const p = LD.byId(card.dataset.id); let ci = 0;
       const pic = card.querySelector('.pic img'), quick = card.querySelector('.quick');

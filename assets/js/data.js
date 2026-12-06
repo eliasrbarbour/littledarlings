@@ -166,3 +166,18 @@ LD.BRANDS = [
 })();
 LD.brand = function (id) { return LD.BRANDS.find(function (x) { return x.id === id; }); };
 LD.wordmark = function (b, size) { return '<span class="wm wm-' + b.font + '" style="color:' + b.ink + (size ? ';font-size:' + size : '') + '">' + b.name + '</span>'; };
+
+// Little line icons for the sub-category tiles (24x24, stroke).
+LD.TYPE_ICON = {
+  all: '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/>',
+  dresses: '<path d="M9.5 3h5l-.8 4.5L19 20H5l5.3-12.5z"/><path d="M9.6 7.5h4.8"/>',
+  tops: '<path d="M9 4 4 6.5l1.8 4L8 9.6V20h8V9.6l2.2.9 1.8-4L15 4c-.6 1.4-1.7 2-3 2s-2.4-.6-3-2z"/>',
+  bodysuits: '<path d="M9 3.5h6l4 3.5-2.6 2.6L15 8.5V14l-1.6 5.5h-2.8L9 14V8.5L7.6 9.6 5 7z"/><path d="M10.4 16.5h3.2"/>',
+  sleepwear: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M17 4v3M15.5 5.5h3"/>',
+  coats: '<path d="M8 4 4.5 6.5 4 20h4.5M16 4l3.5 2.5.5 13.5h-4.5M8 4l4 4 4-4M12 8v12M8.5 20h7"/><circle cx="13.6" cy="12" r=".6"/><circle cx="13.6" cy="15.5" r=".6"/>',
+  puffers: '<path d="M7 4h10l2 3v13H5V7z"/><path d="M5 10.5h14M5 14.5h14M12 4v16"/>',
+  rainwear: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 0 4 0M12 3v0"/>',
+  flats: '<path d="M3 16.5c0-2.5 1.8-4.5 4.5-4.5 2.5 0 3.5 1.8 7 1.8 3.2 0 6.5.7 6.5 2.7v1H3z"/><path d="M9.5 13.5c1-.8 2-1 3-.8"/>',
+  sandals: '<path d="M3 17.5h18v-1c0-1.6-2.4-2.3-5-2.5L9 12.5c-3.2 0-6 1.5-6 4z"/><path d="M8 12.6 10.5 8M13 13.3l1.5-4"/>',
+  slippers: '<path d="M4 17c0-4 2-7 5-7h3c4 0 8 2.5 8 5.5v1.5H4z"/><path d="M12 10c0 2.5 1.6 4 4 4.5"/>'
+};
