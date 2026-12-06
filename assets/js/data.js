@@ -125,3 +125,26 @@ LD.PRODUCTS = [
     colours: [ { id: 'navy', en: 'Navy', ar: 'كحلي', hex: '#1E2440', imgs: [P('slippers-navy')], stock: S({ '20': 2, '21': 2, '22': 3, '23': 1, '24': 0 }) } ] }
 ];
 LD.byId = (id) => LD.PRODUCTS.find((p) => p.id === id);
+
+// Product type: the second level under each menu category (used by the shop's type chips).
+LD.TYPES = [
+  { id: 'dresses', en: 'Dresses', ar: 'فساتين' },
+  { id: 'tops', en: 'Tops & sweaters', ar: 'بلوزات وكنزات' },
+  { id: 'bodysuits', en: 'Rompers & bodysuits', ar: 'أفرولات وبوديات' },
+  { id: 'sleepwear', en: 'Sleepwear', ar: 'ملابس نوم' },
+  { id: 'coats', en: 'Coats', ar: 'معاطف' },
+  { id: 'puffers', en: 'Puffers & vests', ar: 'جاكيتات منفوخة' },
+  { id: 'rainwear', en: 'Raincoats', ar: 'معاطف مطر' },
+  { id: 'flats', en: 'Ballet flats', ar: 'باليرينا' },
+  { id: 'sandals', en: 'Sandals', ar: 'صنادل' },
+  { id: 'slippers', en: 'Slippers', ar: 'شباشب' }
+];
+(function () {
+  var type = { reindeer: 'tops', garden: 'dresses', starry: 'dresses', eyelet: 'dresses', breton: 'dresses', velvet: 'dresses', chambray: 'dresses',
+    dotromper: 'bodysuits', bodysuit: 'bodysuits', wrap: 'bodysuits', sleepsuit: 'sleepwear', coat: 'coats', peplum: 'coats', puffer: 'puffers', vest: 'puffers',
+    rain: 'rainwear', bonjour: 'tops', fleece: 'tops', ruffle: 'tops', flats: 'flats', sandals: 'sandals', slippers: 'slippers' };
+  // Unisex pieces also show under Boys (or Girls) as well as their own category.
+  var also = { puffer: ['boys', 'girls'], vest: ['boys'], rain: ['boys', 'girls'], sleepsuit: ['boys'], slippers: ['boys', 'girls'], coat: ['girls'], peplum: ['girls'] };
+  LD.PRODUCTS.forEach(function (p) { p.type = type[p.id]; p.also = also[p.id] || []; });
+})();
+LD.inCat = function (p, cat) { return cat === 'all' || (cat === 'orderin' ? !!p.orderIn : p.cat === cat || p.also.indexOf(cat) > -1); };
