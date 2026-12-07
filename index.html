@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/img/brand/kid-magenta.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,100,1;1,9..144,400..700,100,1&family=DM+Sans:opsz,wght@9..40,400..800&family=Baloo+Bhaijaan+2:wght@500..800&family=Tajawal:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261207c">
 </head>
 <body>
 <div id="head"></div>
@@ -48,17 +48,22 @@
   <div class="wrap">
     <div class="sec-head"><h2 id="brT" data-t="br.title">Shop by brand</h2></div>
     <div class="brand-row" id="brandRow"></div>
+    <div style="text-align:center;margin-top:20px"><button class="btn btn-ghost" type="button" id="brandAll"></button></div>
   </div>
 </section>
 </main>
 <div id="foot"></div>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=20261207c"></script>
+<script src="assets/js/i18n.js?v=20261207c"></script>
+<script src="assets/js/app.js?v=20261207c"></script>
 <script>
 window.renderPage = function () {
   var I = LD.ic;
-  document.getElementById('brandRow').innerHTML = LD.BRANDS.map(function (b) { return '<a href="shop.html?brand=' + b.id + '">' + LD.wordmark(b) + '</a>'; }).join('');
+  var showAll = LD._brAll || false, br = document.getElementById('brandRow'), ba = document.getElementById('brandAll');
+  br.innerHTML = LD.BRANDS.slice(0, showAll ? LD.BRANDS.length : 4).map(function (b) { return '<a href="shop.html?brand=' + b.id + '">' + LD.wordmark(b) + '</a>'; }).join('');
+  ba.textContent = showAll ? LD.t('br.less') : LD.t('br.all', { n: LD.BRANDS.length });
+  ba.hidden = LD.BRANDS.length <= 4;
+  ba.onclick = function () { LD._brAll = !showAll; renderPage(); };
   // banner carousel
   var BN = [
     { k: 'xmas', bg: '#F3E9E4', ink: '#231F20', acc: '#B3123F', items: ['reindeer', 'velvet', 'flats'], href: 'shop.html?tag=christmas' },
@@ -102,7 +107,7 @@ window.renderPage = function () {
   document.getElementById('ticker').innerHTML = LD.ticker();
   var byIds = function (ids) { return ids.map(LD.byId); };
   [['rowXmas', 'row.xmas', LD.PRODUCTS.filter(function (p) { return p.christmas; }), 'shop.html?tag=christmas'],
-   ['rowNew', 'n.title2', LD.PRODUCTS.filter(function (p) { return p.isNew; }), 'shop.html?tag=new'],
+   ['rowNew', 'n.title2', LD.PRODUCTS.filter(function (p) { return p.isNew; }).sort(function (a, b) { return (a.christmas ? 1 : 0) - (b.christmas ? 1 : 0); }), 'shop.html?tag=new'],
    ['rowBest', 'b.title2', byIds(['bodysuit', 'puffer', 'eyelet', 'sleepsuit', 'garden', 'breton', 'rain', 'slippers']), 'shop.html'],
    ['rowBaby', 'row.baby', LD.PRODUCTS.filter(function (p) { return LD.inCat(p, 'baby'); }), 'shop.html?cat=baby']
   ].forEach(function (r) { LD.productRow(document.getElementById(r[0]), LD.t(r[1]), r[2], r[3]); });

@@ -24,6 +24,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 - Logo and children illustrations © Little Darlings.
 
 ## Change log
+- **7 Dec 2026**: Shop by brand shows 4 brands with a "View all brands" button. CSS/JS links now carry a version (`?v=...`) so phones load the latest files instead of an old cached copy; bump it on every change.
 - **7 Dec 2026**: home banners 10% shorter.
 - **7 Dec 2026**: removed the home strip with Cash on delivery / Delivery / Whish or OMT / WhatsApp (the moving ticker already says it).
 - **7 Dec 2026**: the free-delivery strip moved from the top of every page to just below the home banners, as a moving ticker (pauses on hover).
