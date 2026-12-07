@@ -24,6 +24,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 - Logo and children illustrations © Little Darlings.
 
 ## Change log
+- **7 Dec 2026**: home banners 10% shorter.
 - **7 Dec 2026**: removed the home strip with Cash on delivery / Delivery / Whish or OMT / WhatsApp (the moving ticker already says it).
 - **7 Dec 2026**: the free-delivery strip moved from the top of every page to just below the home banners, as a moving ticker (pauses on hover).
 - **7 Dec 2026, rows and search**: home now has product rows you scroll left and right (Christmas shop, New arrivals, Best sellers, For babies), each with arrows and "View all". Search icon in the header opens a search box with live results; the shop page has a "Search by name" box (`shop.html?q=dress`). New `shop.html?tag=new`.
