@@ -48,41 +48,30 @@
   /* chrome */
   function header() {
     const here = location.pathname.split('/').pop() || 'index.html', cat = new URLSearchParams(location.search).get('cat');
-    const mega = (id) => {
-      const list = LD.PRODUCTS.filter((p) => LD.inCat(p, id)), c = LD.cat(id);
-      const types = LD.TYPES.map((t) => [t, list.filter((p) => p.type === t.id).length]).filter((x) => x[1]);
-      const brands = LD.BRANDS.filter((b) => list.some((p) => p.brand === b.id));
-      return '<div class="mega"><div class="wrap mega-in">' +
-        '<div><h5>' + LD.t('mg.types') + '</h5>' + types.map(([t, n]) => '<a href="shop.html?cat=' + id + '&type=' + t.id + '">' + LD.L(t) + ' <small>' + n + '</small></a>').join('') + '</div>' +
-        '<div><h5>' + LD.t('mg.brands') + '</h5>' + brands.map((b) => '<a href="shop.html?cat=' + id + '&brand=' + b.id + '"><bdi>' + b.name + '</bdi></a>').join('') + '</div>' +
-        '<a class="mega-card" href="shop.html?cat=' + id + '" style="--tint:' + c.tint + ';--c:' + c.color + '"><img src="assets/img/brand/kid-' + c.kid + '.png" alt=""><span>' + LD.t('mg.all', { c: LD.L(c) }) + ' →</span></a>' +
-        '</div></div>';
-    };
-    const brandMega = '<div class="mega"><div class="wrap mega-brands">' + LD.BRANDS.map((b) => '<a href="shop.html?brand=' + b.id + '" style="background:' + b.bg + '">' + LD.wordmark(b) + '<small>' + LD.L(b.tag) + '</small></a>').join('') + '</div></div>';
-    const nav = [['girls', 'nav.girls'], ['boys', 'nav.boys'], ['baby', 'nav.baby'], ['outerwear', 'nav.outerwear'], ['shoes', 'nav.shoes']]
-      .map(([id, k]) => '<div class="nav-item"><a href="shop.html?cat=' + id + '"' + (here === 'shop.html' && cat === id ? ' aria-current="page"' : '') + '>' + LD.t(k) + '</a>' + mega(id) + '</div>').join('') +
-      '<div class="nav-item"><a href="index.html#brands">' + LD.t('nav.brands') + '</a>' + brandMega + '</div>';
-    return '<div class="marquee" aria-label="' + LD.t('mq.label') + '"><div class="track">' + [0, 1].map(() => ['mq.1', 'mq.2', 'mq.3', 'mq.4', 'mq.5'].map((k) => '<span>' + LD.t(k) + '</span>').join('')).join('') + '</div></div>' +
+    const subs = (id) => LD.TYPES.filter((t) => LD.PRODUCTS.some((p) => LD.inCat(p, id) && p.type === t.id));
+    const cats = [['girls', 'nav.girls'], ['boys', 'nav.boys'], ['baby', 'nav.baby'], ['outerwear', 'nav.outerwear'], ['shoes', 'nav.shoes']];
+    const nav = cats.map(([id, k]) => '<div class="nav-item"><a href="shop.html?cat=' + id + '"' + (here === 'shop.html' && cat === id ? ' aria-current="page"' : '') + '>' + LD.t(k) + '</a>' +
+        '<div class="drop">' + subs(id).map((t) => '<a href="shop.html?cat=' + id + '&type=' + t.id + '">' + LD.L(t) + '</a>').join('') + '<a class="drop-all" href="shop.html?cat=' + id + '">' + LD.t('mg.all', { c: LD.t(k) }) + '</a></div></div>').join('') +
+      '<div class="nav-item"><a href="shop.html?cat=orderin"' + (cat === 'orderin' ? ' aria-current="page"' : '') + '>' + LD.t('nav.orderin') + '</a></div>' +
+      '<div class="nav-item"><a href="index.html#brands">' + LD.t('nav.brands') + '</a><div class="drop">' + LD.BRANDS.map((b) => '<a href="shop.html?brand=' + b.id + '"><bdi>' + b.name + '</bdi></a>').join('') + '</div></div>';
+    return '<div class="announce">' + LD.t('mq.3') + ' · ' + LD.t('mq.1') + '</div>' +
       '<header class="site-head"><div class="wrap head-row">' +
-      '<button class="icon-btn menu-btn" aria-label="' + LD.t('a.menu') + '" aria-expanded="false" id="menuBtn">' + ic.menu + '</button>' +
-      '<nav class="nav" id="nav" aria-label="' + LD.t('a.main') + '">' + nav + '<a href="shop.html?cat=orderin" style="color:#B4122A">' + LD.t('nav.orderin') + '</a></nav>' +
-      '<a class="brand" href="index.html" aria-label="Little Darlings"><img src="assets/img/brand/logo-800.png" alt="Little Darlings" width="800" height="327"></a>' +
+      '<div class="tools-l"><button class="icon-btn menu-btn" aria-label="' + LD.t('a.menu') + '" aria-expanded="false" id="menuBtn">' + ic.menu + '</button>' +
+      '<a class="icon-btn" href="shop.html" aria-label="' + LD.t('a.search') + '">' + ic.search + '</a></div>' +
+      '<a class="brand" href="index.html" aria-label="Little Darlings"><img src="assets/img/brand/wordmark-600.png" alt="Little Darlings" width="600" height="130"></a>' +
       '<div class="tools"><button class="lang" id="langBtn" type="button" aria-label="' + LD.t('lang.label') + '" dir="ltr" data-on="' + (LD.isAr() ? 'ar' : 'en') + '"><i></i><span lang="en">EN</span><span lang="ar">AR</span></button>' +
-      '<a class="icon-btn hide-s" href="shop.html" aria-label="' + LD.t('a.search') + '">' + ic.search + '</a>' +
       '<a class="icon-btn hide-s" href="#" aria-label="' + LD.t('a.account') + '">' + ic.user + '</a>' +
-      '<a class="icon-btn" href="bag.html" aria-label="' + LD.t('a.bag') + '">' + ic.bag + '<span class="bag-count"></span></a></div>' +
-      '</div><div class="rainbow"></div></header>';
+      '<a class="icon-btn" href="bag.html" aria-label="' + LD.t('a.bag') + '">' + ic.bag + '<span class="bag-count"></span></a></div></div>' +
+      '<nav class="nav" id="nav" aria-label="' + LD.t('a.main') + '"><div class="wrap nav-row">' + nav + '</div></nav></header>';
   }
   function footer() {
-    const kids = ['green', 'blue', 'purple', 'magenta', 'orange', 'red'].map((k) => '<img src="assets/img/brand/kid-' + k + '.png" alt="">').join('');
-    return '<footer class="foot"><div class="kidsline" aria-hidden="true">' + kids + '</div><div class="wrap">' +
-      '<div class="foot-grid"><div><h4 style="font-family:var(--display);font-size:28px;font-weight:600;color:#fff">' + LD.t('f.tag') + '</h4><p style="color:#BDB2AE;max-width:34ch;margin:0">' + LD.t('f.about') + '</p></div>' +
+    return '<footer class="foot"><div class="wrap">' +
+      '<div class="foot-grid"><div><img src="assets/img/brand/wordmark-600.png" alt="Little Darlings" style="width:170px;height:auto;margin-bottom:12px"><p style="color:var(--ink-2);max-width:34ch;margin:0">' + LD.t('f.about') + '</p></div>' +
       '<div><h4>' + LD.t('f.shop') + '</h4>' + LD.CATS.map((c) => '<a href="shop.html?cat=' + c.id + '">' + LD.L(c) + '</a>').join('') + '</div>' +
       '<div><h4>' + LD.t('f.help') + '</h4><a href="project.html#delivery">' + LD.t('f.delivery') + '</a><a href="project.html#payment">' + LD.t('f.pay') + '</a><a href="product.html?id=garden#guide">' + LD.t('f.size') + '</a><a href="project.html#exchanges">' + LD.t('f.exch') + '</a></div>' +
       '<div><h4>' + LD.t('f.talk') + '</h4><a href="' + LD.waLink(LD.t('wa.hello')) + '" target="_blank" rel="noopener">WhatsApp +961 71 543 368</a><a href="https://www.instagram.com/littledarlings.lb/" target="_blank" rel="noopener">Instagram @littledarlings.lb</a><a href="project.html">' + LD.t('f.project') + '</a></div></div>' +
       '<div class="legal"><span>© 2026 Little Darlings · Lebanon</span><span>' + LD.t('f.preview') + '</span></div></div></footer>' +
-      '<a class="wa-float" href="' + LD.waLink(LD.t('wa.hello')) + '" target="_blank" rel="noopener" aria-label="' + LD.t('a.wa') + '">' + ic.wa('#fff', 30) + '</a>' +
-      '<a class="preview-pill" href="project.html"><i></i>' + LD.t('pill') + '</a>' +
+      '<a class="wa-float" href="' + LD.waLink(LD.t('wa.hello')) + '" target="_blank" rel="noopener" aria-label="' + LD.t('a.wa') + '">' + ic.wa('#fff', 28) + '</a>' +
       '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
   }
   LD.toast = (img, title, sub, tint) => {
@@ -98,15 +87,11 @@
     const price = p.orderIn ? '<a class="ask" href="product.html?id=' + p.id + '">' + ic.wa('#14612F', 18) + LD.t('c.ask') + '</a>'
       : '<div class="price"><b>' + LD.money(p.price) + '</b>' + (p.was ? '<s>' + LD.money(p.was) + '</s>' : '') + '<small>≈ ' + LD.lbp(p.price) + '</small></div>';
     const sw = p.colours.length > 1 ? '<div class="swatches" role="group" aria-label="' + LD.t('a.colours') + '">' + p.colours.map((s, i) => '<button class="sw" type="button" style="--hex:' + s.hex + '" aria-label="' + LD.esc(LD.L(s)) + '" title="' + LD.esc(LD.L(s)) + '" aria-pressed="' + (i === 0) + '" data-i="' + i + '"></button>').join('') + '</div>' : '';
-    const quick = p.orderIn ? '' : '<div class="quick" aria-label="' + LD.t('a.quick') + '">' + Object.keys(c.stock).map((s) => '<button type="button" data-size="' + s + '"' + (c.stock[s] ? '' : ' disabled') + '>' + s + '</button>').join('') + '</div>';
+    const quick = '';
     return '<article class="card" data-id="' + p.id + '" style="--tint:' + cat.tint + '"><a class="pic" href="product.html?id=' + p.id + '" aria-label="' + LD.esc(LD.L(p.name)) + '">' + badge + '<img src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name) + ', ' + LD.L(c)) + '" loading="lazy"></a>' + quick +
       (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' + price + sw + '</article>';
   };
   LD.bindCards = (root) => {
-    if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
-      root.querySelectorAll('.card').forEach((card, i) => { card.classList.add('rv'); card.style.setProperty('--rd', (i % 4) * 70 + 'ms'); io.observe(card); });
-    }
     root.querySelectorAll('.card').forEach((card) => {
       const p = LD.byId(card.dataset.id); let ci = 0;
       const pic = card.querySelector('.pic img'), quick = card.querySelector('.quick');

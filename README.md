@@ -22,3 +22,8 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 - Products, prices, stock and delivery fees are **sample data** in `assets/js/data.js`. Nothing is charged and no order is sent.
 - Product photos are CC0 (public domain) photos from the [clothing dataset](https://github.com/alexeygrigorev/clothing-dataset) by Alexey Grigorev, with the backgrounds removed. They will be replaced by the shop's own photos.
 - Logo and children illustrations © Little Darlings.
+
+## Change log
+- **7 Dec 2026, simpler design (client feedback: "too complicated")**: white, product-first look like the competitor shops. Logo is now the wordmark only. One-line announcement bar instead of the scrolling one. Centred logo with a plain text menu and simple dropdowns. Removed the "Shop by little one" category section (categories are in the menu), the "How ordering works" steps, the Instagram strip and the newsletter. Product cards are plain rectangles; sub-category icons, spinning rings and floating animations are gone. Home is now: banners, New arrivals, a trust strip (cash on delivery, delivery, Whish/OMT, WhatsApp), Order-in, Best sellers, Shop by brand.
+- **7 Dec 2026**: auto-scrolling banner carousel replaces the intro; EN | AR language switch.
+- **6 Dec 2026**: brands, sub-categories, phone filter sheet, store data sheet.
