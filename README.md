@@ -24,6 +24,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 - Logo and children illustrations © Little Darlings.
 
 ## Change log
+- **7 Dec 2026**: the free-delivery strip moved from the top of every page to just below the home banners, as a moving ticker (pauses on hover).
 - **7 Dec 2026, rows and search**: home now has product rows you scroll left and right (Christmas shop, New arrivals, Best sellers, For babies), each with arrows and "View all". Search icon in the header opens a search box with live results; the shop page has a "Search by name" box (`shop.html?q=dress`). New `shop.html?tag=new`.
 - **7 Dec 2026, simpler design (client feedback: "too complicated")**: white, product-first look like the competitor shops. Logo is now the wordmark only. One-line announcement bar instead of the scrolling one. Centred logo with a plain text menu and simple dropdowns. Removed the "Shop by little one" category section (categories are in the menu), the "How ordering works" steps, the Instagram strip and the newsletter. Product cards are plain rectangles; sub-category icons, spinning rings and floating animations are gone. Home is now: banners, New arrivals, a trust strip (cash on delivery, delivery, Whish/OMT, WhatsApp), Order-in, Best sellers, Shop by brand.
 - **7 Dec 2026**: auto-scrolling banner carousel replaces the intro; EN | AR language switch.

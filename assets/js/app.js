@@ -55,8 +55,7 @@
         '<div class="drop">' + subs(id).map((t) => '<a href="shop.html?cat=' + id + '&type=' + t.id + '">' + LD.L(t) + '</a>').join('') + '<a class="drop-all" href="shop.html?cat=' + id + '">' + LD.t('mg.all', { c: LD.t(k) }) + '</a></div></div>').join('') +
       '<div class="nav-item"><a href="shop.html?cat=orderin"' + (cat === 'orderin' ? ' aria-current="page"' : '') + '>' + LD.t('nav.orderin') + '</a></div>' +
       '<div class="nav-item"><a href="index.html#brands">' + LD.t('nav.brands') + '</a><div class="drop">' + LD.BRANDS.map((b) => '<a href="shop.html?brand=' + b.id + '"><bdi>' + b.name + '</bdi></a>').join('') + '</div></div>';
-    return '<div class="announce">' + LD.t('mq.3') + ' · ' + LD.t('mq.1') + '</div>' +
-      '<header class="site-head"><div class="wrap head-row">' +
+    return '<header class="site-head"><div class="wrap head-row">' +
       '<div class="tools-l"><button class="icon-btn menu-btn" aria-label="' + LD.t('a.menu') + '" aria-expanded="false" id="menuBtn">' + ic.menu + '</button>' +
       '<button class="icon-btn" type="button" id="searchBtn" aria-expanded="false" aria-controls="searchPanel" aria-label="' + LD.t('a.search') + '">' + ic.search + '</button></div>' +
       '<a class="brand" href="index.html" aria-label="Little Darlings"><img src="assets/img/brand/wordmark-600.png" alt="Little Darlings" width="600" height="130"></a>' +
@@ -93,6 +92,8 @@
     return '<article class="card" data-id="' + p.id + '" style="--tint:' + cat.tint + '"><a class="pic" href="product.html?id=' + p.id + '" aria-label="' + LD.esc(LD.L(p.name)) + '">' + badge + '<img src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name) + ', ' + LD.L(c)) + '" loading="lazy"></a>' + quick +
       (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' + price + sw + '</article>';
   };
+  LD.ticker = () => { const items = ['mq.3', 'mq.1', 'mq.2', 'mq.4', 'mq.5'].map((k) => '<span>' + LD.t(k) + '</span><i aria-hidden="true">✦</i>').join('');
+    return '<div class="ticker" aria-label="' + LD.t('mq.label') + '"><div class="ticker-track">' + items + items + items + items + '</div></div>'; };
   LD.productRow = (sec, title, list, href) => {
     sec.innerHTML = '<div class="wrap"><div class="sec-head"><h2>' + title + '</h2><div class="row-ctl"><a class="link-arrow" href="' + href + '">' + LD.t('row.all', { n: list.length }) + '</a>' +
       '<button class="row-btn prev" type="button" aria-label="' + LD.t('row.prev') + '">' + ic.chev + '</button><button class="row-btn next" type="button" aria-label="' + LD.t('row.next') + '">' + ic.chev + '</button></div></div>' +

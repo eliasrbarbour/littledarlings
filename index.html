@@ -23,6 +23,7 @@
   </div>
 </section>
 
+<div id="ticker"></div>
 <section class="sec row-sec" id="rowXmas"></section>
 <section class="sec row-sec" id="rowNew"></section>
 
@@ -102,6 +103,7 @@ window.renderPage = function () {
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else play(); });
   go(C.i); play();
   document.getElementById('oiWa').href = LD.waLink(LD.t('wa.orderin'));
+  document.getElementById('ticker').innerHTML = LD.ticker();
   var byIds = function (ids) { return ids.map(LD.byId); };
   [['rowXmas', 'row.xmas', LD.PRODUCTS.filter(function (p) { return p.christmas; }), 'shop.html?tag=christmas'],
    ['rowNew', 'n.title2', LD.PRODUCTS.filter(function (p) { return p.isNew; }), 'shop.html?tag=new'],
