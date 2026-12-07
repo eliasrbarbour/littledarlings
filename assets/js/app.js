@@ -97,9 +97,9 @@
     return '<article class="card" data-id="' + p.id + '"><div class="pic-wrap"><a class="pic" href="product.html?id=' + p.id + '" aria-label="' + LD.esc(LD.L(p.name)) + '">' + badge +
       '<img class="img-a" src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name) + ', ' + LD.L(c)) + '" loading="lazy">' + (alt ? '<img class="img-b" src="' + alt + '" alt="" loading="lazy">' : '') + '</a>' +
       '<button class="fav" type="button" aria-pressed="' + fav + '" aria-label="' + LD.t('c.fav') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>' +
-      (p.orderIn ? '' : '<button class="add-btn" type="button" aria-label="' + LD.t('c.quick') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>') + quick + '</div>' +
-      '<div class="card-body">' + (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' +
-      '<div class="price-row">' + price + '</div>' + (!p.orderIn && left > 0 && left <= 4 ? '<p class="low">' + LD.t('c.low', { n: left }) + '</p>' : '') + meta + '</div></article>';
+      (!p.orderIn && left > 0 && left <= 4 ? '<span class="low-tag">' + LD.t('c.low', { n: left }) + '</span>' : '') + (p.orderIn ? '' : '<button class="add-btn" type="button" aria-label="' + LD.t('c.quick') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>') + quick + '</div>' +
+      '<div class="card-body">' + '<p class="card-brand"><bdi>' + (p.brand ? LD.brand(p.brand).name : '&nbsp;') + '</bdi></p>' + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' +
+      '<div class="price-row">' + price + '</div>' + meta + '</div></article>';
   };
   LD.ticker = () => { const items = ['mq.3', 'mq.1', 'mq.2', 'mq.4', 'mq.5'].map((k) => '<span>' + LD.t(k) + '</span><i aria-hidden="true">✦</i>').join('');
     return '<div class="ticker" aria-label="' + LD.t('mq.label') + '"><div class="ticker-track">' + items + items + items + items + '</div></div>'; };

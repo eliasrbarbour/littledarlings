@@ -24,6 +24,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 - Logo and children illustrations © Little Darlings.
 
 ## Change log
+- **7 Dec 2026**: product cards line up: name area is always two lines tall, price and the size/colour line sit at the same height on every card; "Only n left" is now a small tag on the photo.
 - **7 Dec 2026**: product cards (and product/bag photos) are white with rounded corners and a light border instead of beige rectangles.
 - **7 Dec 2026, product cards**: second photo on hover, heart to save favourites, quick add (pick a size without opening the product; + button on phones), sale price in red, "Only n left", size range and colour dots.
 - **7 Dec 2026**: removed the Order-in block from the home page (order-in pieces are still in the menu and shop).
