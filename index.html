@@ -23,12 +23,8 @@
   </div>
 </section>
 
-<section class="sec" aria-labelledby="new">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="new" data-t="n.title2">New arrivals</h2><a class="link-arrow" href="shop.html" data-t="n.all">See everything</a></div>
-    <div class="grid" id="newGrid"></div>
-  </div>
-</section>
+<section class="sec row-sec" id="rowXmas"></section>
+<section class="sec row-sec" id="rowNew"></section>
 
 <section class="trust" aria-label="Why shop with us">
   <div class="wrap trust-row" id="trust"></div>
@@ -46,12 +42,8 @@
   </div>
 </section>
 
-<section class="sec" aria-labelledby="fav">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="fav" data-t="b.title2">Best sellers</h2><a class="link-arrow" href="shop.html" data-t="n.all">See everything</a></div>
-    <div class="grid" id="favGrid"></div>
-  </div>
-</section>
+<section class="sec row-sec" id="rowBest"></section>
+<section class="sec row-sec" id="rowBaby"></section>
 
 <section class="sec" id="brands" aria-labelledby="brT">
   <div class="wrap">
@@ -110,12 +102,12 @@ window.renderPage = function () {
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else play(); });
   go(C.i); play();
   document.getElementById('oiWa').href = LD.waLink(LD.t('wa.orderin'));
-  var g = document.getElementById('newGrid');
-  g.innerHTML = ['garden', 'reindeer', 'starry', 'dotromper', 'vest', 'flats', 'bonjour', 'velvet'].map(function (id) { return LD.cardHTML(LD.byId(id)); }).join('');
-  LD.bindCards(g);
-  var f = document.getElementById('favGrid');
-  f.innerHTML = ['bodysuit', 'puffer', 'eyelet', 'sleepsuit'].map(function (id) { return LD.cardHTML(LD.byId(id)); }).join('');
-  LD.bindCards(f);
+  var byIds = function (ids) { return ids.map(LD.byId); };
+  [['rowXmas', 'row.xmas', LD.PRODUCTS.filter(function (p) { return p.christmas; }), 'shop.html?tag=christmas'],
+   ['rowNew', 'n.title2', LD.PRODUCTS.filter(function (p) { return p.isNew; }), 'shop.html?tag=new'],
+   ['rowBest', 'b.title2', byIds(['bodysuit', 'puffer', 'eyelet', 'sleepsuit', 'garden', 'breton', 'rain', 'slippers']), 'shop.html'],
+   ['rowBaby', 'row.baby', LD.PRODUCTS.filter(function (p) { return LD.inCat(p, 'baby'); }), 'shop.html?cat=baby']
+  ].forEach(function (r) { LD.productRow(document.getElementById(r[0]), LD.t(r[1]), r[2], r[3]); });
 };
 </script>
 </body>

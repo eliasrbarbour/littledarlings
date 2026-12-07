@@ -16,6 +16,7 @@
   <div class="shop-head">
     <div><h1 id="title"></h1><p id="count" style="margin:6px 0 0;color:var(--ink-2)"></p></div>
     <div class="shop-tools">
+      <label class="shop-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" autocomplete="off" data-t-ph="sh.searchph" placeholder="Search by name" aria-label="Search by name"></label>
       <button class="f-btn" type="button" id="fBtn" aria-controls="filters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="sh.filters">Filters</span><span class="f-n" id="fN"></span></button>
       <label class="sort-l"><span data-t="sh.sort">Sort by</span> <select class="sel" id="sort"></select></label>
     </div>
@@ -46,7 +47,7 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var st = { cat: q.get('cat') || 'all', tag: q.get('tag'), type: q.get('type') || 'all', brands: q.get('brand') ? [q.get('brand')] : [], sizes: [], cols: [], price: null, inStock: false, sale: false, req: true, sort: 'new' };
+  var st = { cat: q.get('cat') || 'all', tag: q.get('tag'), type: q.get('type') || 'all', brands: q.get('brand') ? [q.get('brand')] : [], q: q.get('q') || '', sizes: [], cols: [], price: null, inStock: false, sale: false, req: true, sort: 'new' };
   var COLS = [['pink', '#E8A0B8', ['dots', 'pink', 'blush', 'fuchsia', 'rose', 'berry']], ['red', '#D9483B', ['poppy', 'red']], ['blue', '#4C6FC4', ['cornflower', 'navy', 'sky', 'denim', 'aqua']], ['green', '#2F6B45', ['meadow']], ['neutral', '#E6D9C4', ['ivory', 'champagne', 'cream', 'stars', 'cloud', 'camel', 'teddy', 'white', 'silver', 'peach', 'stripe']], ['orange', '#E5562B', ['orange']]];
   var PR = [['u20', 0, 20], ['20to30', 20, 30], ['o30', 30, 999]];
   function match(p) {
@@ -54,6 +55,8 @@
     if (st.type !== 'all' && p.type !== st.type) return false;
     if (st.brands.length && st.brands.indexOf(p.brand) < 0) return false;
     if (st.tag === 'christmas' && !p.christmas) return false;
+    if (st.tag === 'new' && !p.isNew) return false;
+    if (st.q && hits.indexOf(p) < 0) return false;
     if (!st.req && p.orderIn) return false;
     if (st.sale && !p.was) return false;
     if (st.inStock && p.orderIn) return false;
@@ -68,18 +71,22 @@
     document.getElementById('fBtn').setAttribute('aria-expanded', open);
     document.body.classList.toggle('sheet-open', open);
   }
+  var qi = document.getElementById('q'); qi.value = st.q;
+  qi.addEventListener('input', function () { st.q = qi.value.trim(); var u = new URLSearchParams(location.search); if (st.q) u.set('q', st.q); else u.delete('q'); history.replaceState(null, '', 'shop.html' + (u.toString() ? '?' + u : '')); renderPage(); });
   document.getElementById('fBtn').onclick = function () { sheet(true); };
   document.getElementById('fClose').onclick = document.getElementById('fBack').onclick = function () { sheet(false); };
   document.getElementById('fApply').onclick = function () { sheet(false); window.scrollTo({ top: document.getElementById('grid').getBoundingClientRect().top + scrollY - 160, behavior: 'smooth' }); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet(false); });
+  var hits = [];
   window.renderPage = function () {
+    hits = LD.search(st.q);
     var list = LD.PRODUCTS.filter(match);
     if (st.sort === 'low') list.sort(function (a, b) { return (a.price ?? 999) - (b.price ?? 999); });
     if (st.sort === 'high') list.sort(function (a, b) { return (b.price ?? -1) - (a.price ?? -1); });
     if (st.sort === 'new') list.sort(function (a, b) { return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0); });
     var c = LD.cat(st.cat);
     var b1 = st.brands.length === 1 && st.cat === 'all' ? LD.brand(st.brands[0]) : null;
-    document.getElementById('title').textContent = st.tag === 'christmas' ? LD.t('sh.xmas') : b1 ? b1.name : c ? LD.L(c) : LD.t('sh.all');
+    document.getElementById('title').textContent = st.q ? LD.t('sh.results', { q: st.q }) : st.tag === 'christmas' ? LD.t('sh.xmas') : st.tag === 'new' ? LD.t('sh.new') : b1 ? b1.name : c ? LD.L(c) : LD.t('sh.all');
     var ty = LD.TYPES.find(function (t) { return t.id === st.type; });
     if (ty && !b1 && st.tag !== 'christmas') document.getElementById('title').textContent = LD.L(ty);
     document.getElementById('count').textContent = (ty && c ? LD.L(c) + ' · ' : '') + LD.t('sh.count', { n: list.length });
@@ -88,7 +95,7 @@
     sort.innerHTML = [['new', 'sh.s1'], ['low', 'sh.s2'], ['high', 'sh.s3']].map(function (o) { return '<option value="' + o[0] + '"' + (st.sort === o[0] ? ' selected' : '') + '>' + LD.t(o[1]) + '</option>'; }).join('');
     sort.onchange = function () { st.sort = sort.value; renderPage(); };
     // Type chips: the menu already picks the category, so this row only splits it by type.
-    var base = LD.PRODUCTS.filter(function (p) { return LD.inCat(p, st.cat) && (st.tag !== 'christmas' || p.christmas) && (!st.brands.length || st.brands.indexOf(p.brand) > -1); });
+    var base = LD.PRODUCTS.filter(function (p) { return LD.inCat(p, st.cat) && (st.tag !== 'christmas' || p.christmas) && (st.tag !== 'new' || p.isNew) && (!st.q || hits.indexOf(p) > -1) && (!st.brands.length || st.brands.indexOf(p.brand) > -1); });
     var types = LD.TYPES.map(function (t) { return { t: t, n: base.filter(function (p) { return p.type === t.id; }).length }; }).filter(function (x) { return x.n; });
     var tabs = document.getElementById('tabs');
     tabs.hidden = types.length < 2;
@@ -118,6 +125,7 @@
     document.getElementById('clear').onclick = function () { st.sizes = []; st.cols = []; st.price = null; st.inStock = false; st.sale = false; st.req = true; st.type = 'all'; st.brands = []; renderPage(); };
     // Active filter chips (also the count on the mobile Filters button)
     var chips = [];
+    if (st.q) chips.push(['“' + st.q + '”', function () { st.q = ''; document.getElementById('q').value = ''; }]);
     st.brands.forEach(function (id) { chips.push([LD.brand(id).name, function () { st.brands.splice(st.brands.indexOf(id), 1); }]); });
     st.sizes.forEach(function (z) { chips.push([z, function () { st.sizes.splice(st.sizes.indexOf(z), 1); }]); });
     st.cols.forEach(function (k) { chips.push([LD.t('col.' + k), function () { st.cols.splice(st.cols.indexOf(k), 1); }]); });

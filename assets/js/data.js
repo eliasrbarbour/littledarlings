@@ -181,3 +181,14 @@ LD.TYPE_ICON = {
   sandals: '<path d="M3 17.5h18v-1c0-1.6-2.4-2.3-5-2.5L9 12.5c-3.2 0-6 1.5-6 4z"/><path d="M8 12.6 10.5 8M13 13.3l1.5-4"/>',
   slippers: '<path d="M4 17c0-4 2-7 5-7h3c4 0 8 2.5 8 5.5v1.5H4z"/><path d="M12 10c0 2.5 1.6 4 4 4.5"/>'
 };
+
+// More pieces in the Christmas shop
+['velvet', 'eyelet', 'starry', 'garden'].forEach(function (id) { LD.byId(id).christmas = true; });
+// Search by name (English or Arabic), brand, type or category
+LD.search = function (q) {
+  q = (q || '').trim().toLowerCase(); if (!q) return LD.PRODUCTS.slice();
+  return LD.PRODUCTS.filter(function (p) {
+    var b = LD.brand(p.brand), t = LD.TYPES.find(function (x) { return x.id === p.type; }), c = LD.cat(p.cat);
+    return [p.name.en, p.name.ar, b && b.name, t && t.en, t && t.ar, c && c.en, c && c.ar].concat(p.colours.map(function (k) { return k.en + ' ' + k.ar; })).join(' ').toLowerCase().indexOf(q) > -1;
+  });
+};

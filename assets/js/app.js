@@ -43,6 +43,7 @@
     swap: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9B56B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
     arrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flip"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
   };
+  ic.chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   LD.ic = ic;
 
   /* chrome */
@@ -57,12 +58,13 @@
     return '<div class="announce">' + LD.t('mq.3') + ' · ' + LD.t('mq.1') + '</div>' +
       '<header class="site-head"><div class="wrap head-row">' +
       '<div class="tools-l"><button class="icon-btn menu-btn" aria-label="' + LD.t('a.menu') + '" aria-expanded="false" id="menuBtn">' + ic.menu + '</button>' +
-      '<a class="icon-btn" href="shop.html" aria-label="' + LD.t('a.search') + '">' + ic.search + '</a></div>' +
+      '<button class="icon-btn" type="button" id="searchBtn" aria-expanded="false" aria-controls="searchPanel" aria-label="' + LD.t('a.search') + '">' + ic.search + '</button></div>' +
       '<a class="brand" href="index.html" aria-label="Little Darlings"><img src="assets/img/brand/wordmark-600.png" alt="Little Darlings" width="600" height="130"></a>' +
       '<div class="tools"><button class="lang" id="langBtn" type="button" aria-label="' + LD.t('lang.label') + '" dir="ltr" data-on="' + (LD.isAr() ? 'ar' : 'en') + '"><i></i><span lang="en">EN</span><span lang="ar">AR</span></button>' +
       '<a class="icon-btn hide-s" href="#" aria-label="' + LD.t('a.account') + '">' + ic.user + '</a>' +
       '<a class="icon-btn" href="bag.html" aria-label="' + LD.t('a.bag') + '">' + ic.bag + '<span class="bag-count"></span></a></div></div>' +
-      '<nav class="nav" id="nav" aria-label="' + LD.t('a.main') + '"><div class="wrap nav-row">' + nav + '</div></nav></header>';
+      '<nav class="nav" id="nav" aria-label="' + LD.t('a.main') + '"><div class="wrap nav-row">' + nav + '</div></nav>' +
+      '<div class="search-panel" id="searchPanel" hidden><form class="wrap search-form" action="shop.html" role="search"><span class="s-ic">' + ic.search + '</span><input type="search" name="q" id="searchIn" autocomplete="off" placeholder="' + LD.t('se.ph') + '" aria-label="' + LD.t('a.search') + '"><button type="button" class="s-close" id="searchClose" aria-label="' + LD.t('se.close') + '">✕</button></form><div class="wrap search-res" id="searchRes"></div></div></header>';
   }
   function footer() {
     return '<footer class="foot"><div class="wrap">' +
@@ -90,6 +92,17 @@
     const quick = '';
     return '<article class="card" data-id="' + p.id + '" style="--tint:' + cat.tint + '"><a class="pic" href="product.html?id=' + p.id + '" aria-label="' + LD.esc(LD.L(p.name)) + '">' + badge + '<img src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name) + ', ' + LD.L(c)) + '" loading="lazy"></a>' + quick +
       (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' + price + sw + '</article>';
+  };
+  LD.productRow = (sec, title, list, href) => {
+    sec.innerHTML = '<div class="wrap"><div class="sec-head"><h2>' + title + '</h2><div class="row-ctl"><a class="link-arrow" href="' + href + '">' + LD.t('row.all', { n: list.length }) + '</a>' +
+      '<button class="row-btn prev" type="button" aria-label="' + LD.t('row.prev') + '">' + ic.chev + '</button><button class="row-btn next" type="button" aria-label="' + LD.t('row.next') + '">' + ic.chev + '</button></div></div>' +
+      '<div class="row-track">' + list.map(LD.cardHTML).join('') + '</div></div>';
+    const tr = sec.querySelector('.row-track'), prev = sec.querySelector('.prev'), next = sec.querySelector('.next');
+    const upd = () => { const max = tr.scrollWidth - tr.clientWidth, x = Math.abs(tr.scrollLeft); prev.disabled = x < 4; next.disabled = x > max - 4; };
+    const step = (d) => tr.scrollBy({ left: d * (LD.isAr() ? -1 : 1) * tr.clientWidth * 0.8, behavior: 'smooth' });
+    prev.onclick = () => step(-1); next.onclick = () => step(1);
+    tr.addEventListener('scroll', upd, { passive: true }); setTimeout(upd, 50);
+    LD.bindCards(tr);
   };
   LD.bindCards = (root) => {
     root.querySelectorAll('.card').forEach((card) => {
@@ -121,6 +134,18 @@
     LD.updateCount();
     const lb = document.getElementById('langBtn');
     if (lb) lb.addEventListener('click', () => { lb.dataset.on = LD.isAr() ? 'en' : 'ar'; setTimeout(() => { LD.lang = LD.isAr() ? 'en' : 'ar'; store.set('ld-lang', LD.lang); render(); }, 220); });
+    const sb = document.getElementById('searchBtn'), sp = document.getElementById('searchPanel'), si = document.getElementById('searchIn'), sr = document.getElementById('searchRes');
+    const openS = (o) => { sp.hidden = !o; sb.setAttribute('aria-expanded', o); if (o) si.focus(); };
+    if (sb) {
+      sb.addEventListener('click', () => openS(sp.hidden));
+      document.getElementById('searchClose').addEventListener('click', () => openS(false));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sp.hidden) openS(false); });
+      si.addEventListener('input', () => {
+        const q = si.value.trim(), res = q ? LD.search(q) : [];
+        sr.innerHTML = !q ? '' : res.length ? res.slice(0, 6).map((p) => '<a class="s-item" href="product.html?id=' + p.id + '"><img src="' + p.colours[0].imgs[0] + '" alt=""><span><b>' + LD.esc(LD.L(p.name)) + '</b><small>' + (p.orderIn ? LD.t('b.orderin') : LD.money(p.price)) + '</small></span></a>').join('') +
+          '<a class="s-all" href="shop.html?q=' + encodeURIComponent(q) + '">' + LD.t('se.all', { n: res.length }) + ' →</a>' : '<p class="s-none">' + LD.t('se.none') + '</p>';
+      });
+    }
     const mb = document.getElementById('menuBtn');
     if (mb) mb.addEventListener('click', () => { const n = document.getElementById('nav'); const o = n.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
   }
