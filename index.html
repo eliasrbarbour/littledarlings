@@ -8,7 +8,7 @@
 <link rel="icon" href="assets/img/brand/kid-magenta.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,100,1;1,9..144,400..700,100,1&family=DM+Sans:opsz,wght@9..40,400..800&family=Baloo+Bhaijaan+2:wght@500..800&family=Tajawal:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261207h">
+<link rel="stylesheet" href="assets/css/style.css?v=20261207i">
 </head>
 <body>
 <div id="head"></div>
@@ -25,6 +25,7 @@
 
 <div id="ticker"></div>
 <section class="sec row-sec" id="rowXmas"></section>
+<div class="wrap mini-wrap" id="mini1"></div>
 <section class="sec row-sec" id="rowNew"></section>
 
 
@@ -32,6 +33,7 @@
 
 
 <section class="sec row-sec" id="rowBest"></section>
+<div class="wrap mini-wrap" id="mini2"></div>
 <section class="sec row-sec" id="rowBaby"></section>
 
 <section class="sec" id="brands" aria-labelledby="brT">
@@ -43,9 +45,9 @@
 </section>
 </main>
 <div id="foot"></div>
-<script src="assets/js/data.js?v=20261207h"></script>
-<script src="assets/js/i18n.js?v=20261207h"></script>
-<script src="assets/js/app.js?v=20261207h"></script>
+<script src="assets/js/data.js?v=20261207i"></script>
+<script src="assets/js/i18n.js?v=20261207i"></script>
+<script src="assets/js/app.js?v=20261207i"></script>
 <script>
 window.renderPage = function () {
   var I = LD.ic;
@@ -94,6 +96,12 @@ window.renderPage = function () {
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else play(); });
   go(C.i); play();
   document.getElementById('ticker').innerHTML = LD.ticker();
+  var mini = function (id, k, bg, acc, imgs, href) {
+    document.getElementById(id).innerHTML = '<a class="mini-bn" href="' + href + '" style="--bg:' + bg + ';--acc:' + acc + '"><div class="mini-text"><p>' + LD.t(k + '.e') + '</p><h3>' + LD.t(k + '.t') + '</h3></div>' +
+      '<div class="mini-pics">' + imgs.map(function (i) { var p = LD.byId(i); return '<img src="' + p.colours[0].imgs[0] + '" alt="">'; }).join('') + '</div><span class="mini-cta">' + LD.t(k + '.c') + ' <span class="flip">→</span></span></a>';
+  };
+  mini('mini1', 'mb1', '#E9EEF3', '#2F5C8F', ['coat', 'puffer', 'rain'], 'shop.html?cat=outerwear');
+  mini('mini2', 'mb2', '#F7E8EC', '#B3125F', ['flats', 'sandals', 'slippers'], 'shop.html?cat=shoes');
   var byIds = function (ids) { return ids.map(LD.byId); };
   [['rowXmas', 'row.xmas', LD.PRODUCTS.filter(function (p) { return p.christmas; }), 'shop.html?tag=christmas'],
    ['rowNew', 'n.title2', LD.PRODUCTS.filter(function (p) { return p.isNew; }).sort(function (a, b) { return (a.christmas ? 1 : 0) - (b.christmas ? 1 : 0); }), 'shop.html?tag=new'],

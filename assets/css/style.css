@@ -821,3 +821,24 @@ html[dir=rtl] .badge{right:12px;left:auto}
 html[dir=rtl] .low-tag{left:auto;right:12px}
 .card.open .low-tag{opacity:0}
 @media (hover:hover) and (min-width:821px){.card:hover .low-tag{opacity:0}}
+
+/* ---- Slim banners between rows ---- */
+.mini-wrap{margin-top:8px;margin-bottom:8px}
+.mini-bn{display:flex;align-items:center;gap:clamp(14px,3vw,40px);height:clamp(96px,8.5vw,120px);padding:0 clamp(18px,3.5vw,48px);border-radius:18px;background:var(--bg);text-decoration:none;color:var(--ink);overflow:hidden;position:relative;transition:box-shadow .3s}
+.mini-bn:hover{box-shadow:0 14px 30px -16px rgba(35,31,32,.3)}
+.mini-text{flex:1;min-width:0}
+.mini-text p{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+html[dir=rtl] .mini-text p{letter-spacing:0;font-size:13px}
+.mini-text h3{margin:0;font-size:clamp(17px,2vw,26px);font-weight:600;line-height:1.15}
+.mini-pics{display:flex;align-items:center;height:100%;gap:2px}
+.mini-pics img{height:82%;width:auto;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.12));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.mini-pics img:nth-child(1){transform:rotate(-6deg)}.mini-pics img:nth-child(3){transform:rotate(6deg)}
+.mini-bn:hover .mini-pics img{transform:translateY(-4px)}
+.mini-cta{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:99px;background:var(--ink);color:#fff;font-size:14px;font-weight:600}
+@media (max-width:820px){
+  .mini-bn{height:96px;padding:0 16px;gap:10px}
+  .mini-pics{height:100%}.mini-pics img{height:70%}
+  .mini-pics img:nth-child(3){display:none}
+  .mini-cta{display:none}
+  .mini-text h3{font-size:16px}
+}
