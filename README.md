@@ -24,6 +24,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 - Logo and children illustrations © Little Darlings.
 
 ## Change log
+- **7 Dec 2026**: removed the Order-in block from the home page (order-in pieces are still in the menu and shop).
 - **7 Dec 2026**: Shop by brand shows 4 brands with a "View all brands" button. CSS/JS links now carry a version (`?v=...`) so phones load the latest files instead of an old cached copy; bump it on every change.
 - **7 Dec 2026**: home banners 10% shorter.
 - **7 Dec 2026**: removed the home strip with Cash on delivery / Delivery / Whish or OMT / WhatsApp (the moving ticker already says it).
