@@ -27,9 +27,7 @@
 <section class="sec row-sec" id="rowXmas"></section>
 <section class="sec row-sec" id="rowNew"></section>
 
-<section class="trust" aria-label="Why shop with us">
-  <div class="wrap trust-row" id="trust"></div>
-</section>
+
 
 <section class="sec" aria-labelledby="oiT">
   <div class="wrap promo">
@@ -60,8 +58,6 @@
 <script>
 window.renderPage = function () {
   var I = LD.ic;
-  document.getElementById('trust').innerHTML = [[I.cash, 'tr.1t', 'tr.1p'], [I.truck, 'tr.2t', 'tr.2p'], [I.phone, 'tr.3t', 'tr.3p'], [I.wa('currentColor', 22), 'tr.4t', 'tr.4p']].map(function (x) {
-    return '<div><span class="tr-ic">' + x[0] + '</span><div><b>' + LD.t(x[1]) + '</b><small>' + LD.t(x[2]) + '</small></div></div>'; }).join('');
   document.getElementById('brandRow').innerHTML = LD.BRANDS.map(function (b) { return '<a href="shop.html?brand=' + b.id + '">' + LD.wordmark(b) + '</a>'; }).join('');
   // banner carousel
   var BN = [
