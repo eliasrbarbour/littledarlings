@@ -66,12 +66,14 @@
       '<div class="search-panel" id="searchPanel" hidden><form class="wrap search-form" action="shop.html" role="search"><span class="s-ic">' + ic.search + '</span><input type="search" name="q" id="searchIn" autocomplete="off" placeholder="' + LD.t('se.ph') + '" aria-label="' + LD.t('a.search') + '"><button type="button" class="s-close" id="searchClose" aria-label="' + LD.t('se.close') + '">✕</button></form><div class="wrap search-res" id="searchRes"></div></div></header>';
   }
   function footer() {
+    var open = window.matchMedia && window.matchMedia('(min-width:821px)').matches ? ' open' : '';
+    function grp(t, links) { return '<details class="fgrp"' + open + '><summary>' + t + '</summary><div class="flinks">' + links + '</div></details>'; }
     return '<footer class="foot"><div class="wrap">' +
-      '<div class="foot-grid"><div><img src="assets/img/brand/wordmark-600.png" alt="Little Darlings" style="width:170px;height:auto;margin-bottom:12px"><p style="color:var(--ink-2);max-width:34ch;margin:0">' + LD.t('f.about') + '</p></div>' +
-      '<div><h4>' + LD.t('f.shop') + '</h4>' + LD.CATS.map((c) => '<a href="shop.html?cat=' + c.id + '">' + LD.L(c) + '</a>').join('') + '</div>' +
-      '<div><h4>' + LD.t('f.help') + '</h4><a href="project.html#delivery">' + LD.t('f.delivery') + '</a><a href="project.html#payment">' + LD.t('f.pay') + '</a><a href="product.html?id=garden#guide">' + LD.t('f.size') + '</a><a href="project.html#exchanges">' + LD.t('f.exch') + '</a></div>' +
-      '<div><h4>' + LD.t('f.talk') + '</h4><a href="' + LD.waLink(LD.t('wa.hello')) + '" target="_blank" rel="noopener">WhatsApp +961 71 543 368</a><a href="https://www.instagram.com/littledarlings.lb/" target="_blank" rel="noopener">Instagram @littledarlings.lb</a><a href="project.html">' + LD.t('f.project') + '</a></div></div>' +
-      '<div class="legal"><span>© 2026 Little Darlings · Lebanon</span><span>' + LD.t('f.preview') + '</span></div></div></footer>' +
+      '<div class="foot-grid"><div class="foot-brand"><img src="assets/img/brand/wordmark-600.png" alt="Little Darlings"><p>' + LD.t('f.about') + '</p></div>' +
+      grp(LD.t('f.shop'), LD.CATS.map((c) => '<a href="shop.html?cat=' + c.id + '">' + LD.L(c) + '</a>').join('')) +
+      grp(LD.t('f.help'), '<a href="project.html#delivery">' + LD.t('f.delivery') + '</a><a href="project.html#payment">' + LD.t('f.pay') + '</a><a href="product.html?id=garden#guide">' + LD.t('f.size') + '</a><a href="project.html#exchanges">' + LD.t('f.exch') + '</a>') +
+      grp(LD.t('f.talk'), '<a href="' + LD.waLink(LD.t('wa.hello')) + '" target="_blank" rel="noopener">WhatsApp +961 71 543 368</a><a href="https://www.instagram.com/littledarlings.lb/" target="_blank" rel="noopener">Instagram @littledarlings.lb</a><a href="project.html">' + LD.t('f.project') + '</a>') +
+      '</div><div class="legal"><span>© 2026 Little Darlings · Lebanon</span><span>' + LD.t('f.preview') + '</span></div></div></footer>' +
       '<a class="wa-float" href="' + LD.waLink(LD.t('wa.hello')) + '" target="_blank" rel="noopener" aria-label="' + LD.t('a.wa') + '">' + ic.wa('#fff', 28) + '</a>' +
       '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
   }

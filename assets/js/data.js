@@ -156,11 +156,14 @@ LD.BRANDS = [
   { id: 'moss-pebble', name: 'moss & pebble', font: 'sans', bg: '#E6F0DC', ink: '#2F6B45', tag: { en: 'Soft cotton for babies', ar: 'قطن ناعم للرضّع' } },
   { id: 'puddle', name: 'PUDDLE & CO.', font: 'caps', bg: '#FEE6D3', ink: '#B3471B', tag: { en: 'Coats for every weather', ar: 'جاكيتات لكل طقس' } },
   { id: 'tiny-toes', name: 'Tiny Toes', font: 'round', bg: '#EFE5F5', ink: '#6B3685', tag: { en: 'Shoes from first steps up', ar: 'أحذية من أول خطوة' } },
-  { id: 'cedar-kids', name: 'Cedar Kids', font: 'serif', bg: '#FBF0D2', ink: '#7A5A12', tag: { en: 'Made in Lebanon', ar: 'صُنع في لبنان' } }
+  { id: 'cedar-kids', name: 'Cedar Kids', font: 'serif', bg: '#FBF0D2', ink: '#7A5A12', tag: { en: 'Made in Lebanon', ar: 'صُنع في لبنان' } },
+  { id: 'little-olive', name: 'Little Olive', font: 'serif', bg: '#EEF0E2', ink: '#4F5B2A', tag: { en: 'Linen and knits', ar: 'كتّان وتريكو' } },
+  { id: 'bonbon', name: 'bonbon', font: 'round', bg: '#FDE7E4', ink: '#B23A48', tag: { en: 'Bright playwear', ar: 'ملابس لعب ملوّنة' } },
+  { id: 'nord-baby', name: 'NORD BABY', font: 'caps', bg: '#E3EEF0', ink: '#24525C', tag: { en: 'Nordic baby basics', ar: 'أساسيات للرضّع' } }
 ];
 (function () {
-  var b = { garden: 'sunday-bloom', eyelet: 'sunday-bloom', velvet: 'sunday-bloom', starry: 'petit-nuage', breton: 'petit-nuage', peplum: 'petit-nuage', bonjour: 'petit-nuage',
-    chambray: 'cedar-kids', reindeer: 'cedar-kids', fleece: 'cedar-kids', ruffle: 'cedar-kids', dotromper: 'moss-pebble', bodysuit: 'moss-pebble', wrap: 'moss-pebble', sleepsuit: 'moss-pebble',
+  var b = { garden: 'sunday-bloom', eyelet: 'sunday-bloom', velvet: 'sunday-bloom', starry: 'petit-nuage', breton: 'petit-nuage', peplum: 'little-olive', bonjour: 'bonbon',
+    chambray: 'cedar-kids', reindeer: 'cedar-kids', fleece: 'little-olive', ruffle: 'bonbon', dotromper: 'moss-pebble', bodysuit: 'nord-baby', wrap: 'moss-pebble', sleepsuit: 'nord-baby',
     coat: 'puddle', puffer: 'puddle', vest: 'puddle', rain: 'puddle', flats: 'tiny-toes', sandals: 'tiny-toes', slippers: 'tiny-toes' };
   LD.PRODUCTS.forEach(function (p) { p.brand = b[p.id]; });
 })();

@@ -24,6 +24,7 @@ Settings → Pages → Build and deployment → Source: **Deploy from a branch**
 - Logo and children illustrations © Little Darlings.
 
 ## Change log
+- 2026-12-07: Compact footer (one slim row on desktop, collapsible Shop / Help / Talk to us on phone). Home shows 6 brands, with 3 more sample brands behind View all.
 - **7 Dec 2026**: slim banners between the home rows (Warm coats from $25 between Christmas and New arrivals; Party shoes & slippers between Best sellers and For babies).
 - **7 Dec 2026**: product cards line up: name area is always two lines tall, price and the size/colour line sit at the same height on every card; "Only n left" is now a small tag on the photo.
 - **7 Dec 2026**: product cards (and product/bag photos) are white with rounded corners and a light border instead of beige rectangles.
