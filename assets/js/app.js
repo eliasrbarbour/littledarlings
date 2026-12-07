@@ -85,12 +85,21 @@
   LD.cardHTML = (p) => {
     const c = p.colours[0], cat = LD.cat(p.cat);
     const badge = p.orderIn ? '<span class="badge b-orderin">' + LD.t('b.orderin') + '</span>' : p.was ? '<span class="badge sale">−' + Math.round((1 - p.price / p.was) * 100) + '%</span>' : p.isNew ? '<span class="badge">' + LD.t('b.new') + '</span>' : '';
-    const price = p.orderIn ? '<a class="ask" href="product.html?id=' + p.id + '">' + ic.wa('#14612F', 18) + LD.t('c.ask') + '</a>'
-      : '<div class="price"><b>' + LD.money(p.price) + '</b>' + (p.was ? '<s>' + LD.money(p.was) + '</s>' : '') + '<small>≈ ' + LD.lbp(p.price) + '</small></div>';
-    const sw = p.colours.length > 1 ? '<div class="swatches" role="group" aria-label="' + LD.t('a.colours') + '">' + p.colours.map((s, i) => '<button class="sw" type="button" style="--hex:' + s.hex + '" aria-label="' + LD.esc(LD.L(s)) + '" title="' + LD.esc(LD.L(s)) + '" aria-pressed="' + (i === 0) + '" data-i="' + i + '"></button>').join('') + '</div>' : '';
-    const quick = '';
-    return '<article class="card" data-id="' + p.id + '" style="--tint:' + cat.tint + '"><a class="pic" href="product.html?id=' + p.id + '" aria-label="' + LD.esc(LD.L(p.name)) + '">' + badge + '<img src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name) + ', ' + LD.L(c)) + '" loading="lazy"></a>' + quick +
-      (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' + price + sw + '</article>';
+    const alt = c.imgs[1] || (p.colours[1] && p.colours[1].imgs[0]);
+    const sizes = Object.keys(c.stock), left = sizes.reduce((n, k) => n + (c.stock[k] || 0), 0);
+    const price = p.orderIn ? '<span class="ask">' + ic.wa('#14612F', 16) + LD.t('c.ask') + '</span>'
+      : '<div class="price">' + (p.was ? '<b class="now-sale">' + LD.money(p.price) + '</b><s>' + LD.money(p.was) + '</s>' : '<b>' + LD.money(p.price) + '</b>') + '</div><small class="lbp">≈ ' + LD.lbp(p.price) + '</small>';
+    const sw = p.colours.length > 1 ? '<div class="swatches" role="group" aria-label="' + LD.t('a.colours') + '">' + p.colours.slice(0, 4).map((s, i) => '<button class="sw" type="button" style="--hex:' + s.hex + '" aria-label="' + LD.esc(LD.L(s)) + '" title="' + LD.esc(LD.L(s)) + '" aria-pressed="' + (i === 0) + '" data-i="' + i + '"></button>').join('') + (p.colours.length > 4 ? '<small>+' + (p.colours.length - 4) + '</small>' : '') + '</div>' : '';
+    const meta = '<div class="card-meta"><span>' + (sizes.length > 1 ? sizes[0] + ' – ' + sizes[sizes.length - 1] : sizes[0]) + '</span>' + sw + '</div>';
+    const quick = p.orderIn ? '<a class="quick-ask" href="product.html?id=' + p.id + '">' + ic.wa('#fff', 16) + LD.t('c.ask') + '</a>'
+      : '<div class="quick"><p>' + LD.t('c.pick') + '</p><div class="quick-sizes">' + sizes.map((z) => '<button type="button" data-size="' + z + '"' + (c.stock[z] ? '' : ' disabled') + '>' + z + '</button>').join('') + '</div></div>';
+    const fav = (LD.favs || []).indexOf(p.id) > -1;
+    return '<article class="card" data-id="' + p.id + '"><div class="pic-wrap"><a class="pic" href="product.html?id=' + p.id + '" aria-label="' + LD.esc(LD.L(p.name)) + '">' + badge +
+      '<img class="img-a" src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name) + ', ' + LD.L(c)) + '" loading="lazy">' + (alt ? '<img class="img-b" src="' + alt + '" alt="" loading="lazy">' : '') + '</a>' +
+      '<button class="fav" type="button" aria-pressed="' + fav + '" aria-label="' + LD.t('c.fav') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>' +
+      (p.orderIn ? '' : '<button class="add-btn" type="button" aria-label="' + LD.t('c.quick') + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>') + quick + '</div>' +
+      '<div class="card-body">' + (p.brand ? '<p class="card-brand"><bdi>' + LD.brand(p.brand).name + '</bdi></p>' : '') + '<h3><a href="product.html?id=' + p.id + '">' + LD.esc(LD.L(p.name)) + '</a></h3>' +
+      '<div class="price-row">' + price + '</div>' + (!p.orderIn && left > 0 && left <= 4 ? '<p class="low">' + LD.t('c.low', { n: left }) + '</p>' : '') + meta + '</div></article>';
   };
   LD.ticker = () => { const items = ['mq.3', 'mq.1', 'mq.2', 'mq.4', 'mq.5'].map((k) => '<span>' + LD.t(k) + '</span><i aria-hidden="true">✦</i>').join('');
     return '<div class="ticker" aria-label="' + LD.t('mq.label') + '"><div class="ticker-track">' + items + items + items + items + '</div></div>'; };
@@ -105,19 +114,25 @@
     tr.addEventListener('scroll', upd, { passive: true }); setTimeout(upd, 50);
     LD.bindCards(tr);
   };
+  LD.favs = (() => { try { return JSON.parse(localStorage.getItem('ld-fav')) || []; } catch (e) { return []; } })();
   LD.bindCards = (root) => {
     root.querySelectorAll('.card').forEach((card) => {
       const p = LD.byId(card.dataset.id); let ci = 0;
-      const pic = card.querySelector('.pic img'), quick = card.querySelector('.quick');
+      const pic = card.querySelector('.img-a'), b2 = card.querySelector('.img-b'), quick = card.querySelector('.quick');
       card.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => {
         ci = +b.dataset.i; const c = p.colours[ci];
         card.querySelectorAll('.sw').forEach((x) => x.setAttribute('aria-pressed', x === b));
-        pic.style.opacity = 0; setTimeout(() => { pic.src = c.imgs[0]; pic.alt = LD.L(p.name) + ', ' + LD.L(c); pic.style.opacity = 1; }, 150);
+        pic.src = c.imgs[0]; pic.alt = LD.L(p.name) + ', ' + LD.L(c);
+        if (b2) b2.src = c.imgs[1] || p.colours[(ci + 1) % p.colours.length].imgs[0];
         if (quick) quick.querySelectorAll('button').forEach((q) => { q.disabled = !c.stock[q.dataset.size]; });
       }));
-      if (quick) quick.querySelectorAll('button').forEach((q) => q.addEventListener('click', () => LD.addToBag(p.id, p.colours[ci].id, q.dataset.size, 1)));
+      if (quick) quick.querySelectorAll('button').forEach((q) => q.addEventListener('click', (e) => { e.preventDefault(); LD.addToBag(p.id, p.colours[ci].id, q.dataset.size, 1); card.classList.remove('open'); }));
+      const add = card.querySelector('.add-btn'); if (add) add.addEventListener('click', () => card.classList.toggle('open'));
+      const fv = card.querySelector('.fav');
+      fv.addEventListener('click', () => { const i = LD.favs.indexOf(p.id); if (i > -1) LD.favs.splice(i, 1); else LD.favs.push(p.id); try { localStorage.setItem('ld-fav', JSON.stringify(LD.favs)); } catch (e) {} fv.setAttribute('aria-pressed', i < 0); });
     });
   };
+
 
   /* language */
   function applyStatic() {
