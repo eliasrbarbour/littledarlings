@@ -67,7 +67,7 @@
       '<button class="icon-btn menu-btn" aria-label="' + LD.t('a.menu') + '" aria-expanded="false" id="menuBtn">' + ic.menu + '</button>' +
       '<nav class="nav" id="nav" aria-label="' + LD.t('a.main') + '">' + nav + '<a href="shop.html?cat=orderin" style="color:#B4122A">' + LD.t('nav.orderin') + '</a></nav>' +
       '<a class="brand" href="index.html" aria-label="Little Darlings"><img src="assets/img/brand/logo-800.png" alt="Little Darlings" width="800" height="327"></a>' +
-      '<div class="tools"><button class="lang" id="langBtn" lang="' + (LD.isAr() ? 'en' : 'ar') + '">' + (LD.isAr() ? 'English' : 'عربي') + '</button>' +
+      '<div class="tools"><button class="lang" id="langBtn" type="button" aria-label="' + LD.t('lang.label') + '" dir="ltr" data-on="' + (LD.isAr() ? 'ar' : 'en') + '"><i></i><span lang="en">EN</span><span lang="ar">AR</span></button>' +
       '<a class="icon-btn hide-s" href="shop.html" aria-label="' + LD.t('a.search') + '">' + ic.search + '</a>' +
       '<a class="icon-btn hide-s" href="#" aria-label="' + LD.t('a.account') + '">' + ic.user + '</a>' +
       '<a class="icon-btn" href="bag.html" aria-label="' + LD.t('a.bag') + '">' + ic.bag + '<span class="bag-count"></span></a></div>' +
@@ -135,7 +135,7 @@
     if (h) h.innerHTML = header(); if (f) f.innerHTML = footer();
     LD.updateCount();
     const lb = document.getElementById('langBtn');
-    if (lb) lb.addEventListener('click', () => { LD.lang = LD.isAr() ? 'en' : 'ar'; store.set('ld-lang', LD.lang); render(); });
+    if (lb) lb.addEventListener('click', () => { lb.dataset.on = LD.isAr() ? 'en' : 'ar'; setTimeout(() => { LD.lang = LD.isAr() ? 'en' : 'ar'; store.set('ld-lang', LD.lang); render(); }, 220); });
     const mb = document.getElementById('menuBtn');
     if (mb) mb.addEventListener('click', () => { const n = document.getElementById('nav'); const o = n.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
   }

@@ -13,24 +13,13 @@
 <body>
 <div id="head"></div>
 <main>
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow" data-t="h.eyebrow">New winter pieces every week</p>
-      <h1 data-t="h.title">Little clothes, <em>big</em> hugs.</h1>
-      <p class="lead" data-t="h.lead">Dresses, knits and cosy layers for babies and kids from 0 to 8 years, picked one by one in Lebanon. Order in a few taps and pay when it reaches your door.</p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="shop.html" data-t="h.cta1">Shop the collection</a>
-        <a class="btn btn-ghost" href="#christmas" data-t="h.cta2">The Christmas shop</a>
-      </div>
-      <div class="hero-facts">
-        <span id="f1"></span><span id="f2"></span><span id="f3"></span>
-      </div>
+<section class="banners" aria-roledescription="carousel" aria-label="Offers">
+  <div class="wrap">
+    <div class="bn-view" id="bnView"><div class="bn-track" id="bnTrack"></div>
+      <button class="bn-arrow prev" id="bnPrev" type="button" aria-label="Previous"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="bn-arrow next" id="bnNext" type="button" aria-label="Next"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="line-stage" id="line">
-      <svg class="rope" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#7ACC43"/><stop offset=".2" stop-color="#3A83CB"/><stop offset=".4" stop-color="#9B56B1"/><stop offset=".6" stop-color="#E11695"/><stop offset=".8" stop-color="#F68125"/><stop offset="1" stop-color="#EE2333"/></linearGradient></defs><path d="M-2 30 Q50 58 102 26" fill="none" stroke="url(#rg)" stroke-width=".7" vector-effect="non-scaling-stroke" style="stroke-width:3px"/></svg>
-      <div class="sticker" style="bottom:4%;inset-inline-end:6%"><span><small data-t="h.st1">Free delivery</small><span data-t="h.st2">over $60</span></span></div>
-    </div>
+    <div class="bn-dots" id="bnDots" role="tablist"></div>
   </div>
 </section>
 
@@ -131,23 +120,48 @@ window.renderPage = function () {
       LD.wordmark(b) + '<small>' + LD.L(b.tag) + '</small><span class="bt-n">' + LD.t('sh.count', { n: items.length }) + ' →</span></a>';
   }).join('');
   var I = LD.ic;
-  document.getElementById('f1').innerHTML = I.cash + LD.t('fact.cod');
-  document.getElementById('f2').innerHTML = I.phone + 'Whish · OMT';
-  document.getElementById('f3').innerHTML = I.truck + LD.t('fact.del');
   document.getElementById('ar1').innerHTML = I.arrow;
   document.getElementById('oiIc').innerHTML = I.wa('#0B3D1F');
   document.getElementById('oiWa').href = LD.waLink(LD.t('wa.orderin'));
-  // washing line
-  var hang = [['reindeer', 14, 31, 36.7], ['garden', 38, 30, 42.6], ['puffer', 62, 31, 41.6], ['starry', 86, 28, 33.8]];
-  var line = document.getElementById('line');
-  line.querySelectorAll('.hang').forEach(function (n) { n.remove(); });
-  hang.forEach(function (h) {
-    var p = LD.byId(h[0]), c = p.colours[0], a = document.createElement('a');
-    a.className = 'hang'; a.href = 'product.html?id=' + p.id;
-    a.style.cssText = 'left:' + (h[1] - h[2] / 2) + '%;top:' + (h[3] - 1.5) + '%;width:' + h[2] + '%';
-    a.innerHTML = '<span class="peg"></span><img src="' + c.imgs[0] + '" alt="' + LD.esc(LD.L(p.name)) + '" style="margin-top:-8%"><span class="tag">' + LD.esc(LD.L(p.name)) + (p.price ? ' · $' + p.price : '') + '</span>';
-    line.appendChild(a);
-  });
+  // banner carousel
+  var BN = [
+    { k: 'xmas', bg: '#123B2A', ink: '#fff', acc: '#F6C445', items: ['reindeer', 'velvet', 'flats', 'peplum'], href: 'shop.html?tag=christmas', snow: true },
+    { k: 'coats', bg: '#DCEAF9', ink: '#16325C', acc: '#3A83CB', items: ['coat', 'puffer', 'rain'], href: 'shop.html?cat=outerwear' },
+    { k: 'party', bg: '#FCE3F1', ink: '#6E0F45', acc: '#E11695', items: ['garden', 'eyelet', 'starry'], href: 'shop.html?brand=sunday-bloom' },
+    { k: 'baby', bg: '#EFE5F5', ink: '#4A2160', acc: '#9B56B1', items: ['bodysuit', 'sleepsuit', 'dotromper'], href: 'shop.html?cat=baby' },
+    { k: 'free', bg: '#FFE7D3', ink: '#6A2A08', acc: '#F68125', items: ['bonjour', 'breton', 'sandals'], href: 'shop.html' }
+  ];
+  var tr = document.getElementById('bnTrack'), dots = document.getElementById('bnDots');
+  tr.innerHTML = BN.map(function (b, i) {
+    return '<div class="bn" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + BN.length + '" style="--bg:' + b.bg + ';--ink:' + b.ink + ';--acc:' + b.acc + '">' +
+      (b.snow ? '<div class="bn-snow" aria-hidden="true"></div>' : '') +
+      '<div class="bn-text"><p class="bn-eye">' + LD.t('bn.' + b.k + '.e') + '</p><h2>' + LD.t('bn.' + b.k + '.t') + '</h2><p class="bn-sub">' + LD.t('bn.' + b.k + '.s') + '</p>' +
+      '<a class="bn-cta" href="' + b.href + '">' + LD.t('bn.' + b.k + '.c') + ' <span class="flip">→</span></a></div>' +
+      '<div class="bn-pics">' + b.items.map(function (id, j) { var p = LD.byId(id); return '<a href="product.html?id=' + id + '" class="bn-pic p' + j + '" tabindex="-1"><img src="' + p.colours[0].imgs[0] + '" alt="' + LD.esc(LD.L(p.name)) + '"></a>'; }).join('') + '</div></div>';
+  }).join('');
+  dots.innerHTML = BN.map(function (b, i) { return '<button type="button" role="tab" aria-label="' + (i + 1) + '"><i></i></button>'; }).join('');
+  var C = LD._bn = LD._bn || { i: 0 };
+  clearInterval(C.t);
+  function go(i) {
+    C.i = (i + BN.length) % BN.length;
+    tr.style.transform = 'translateX(' + (LD.isAr() ? 1 : -1) * C.i * 100 + '%)';
+    tr.querySelectorAll('.bn').forEach(function (el, j) { el.classList.toggle('on', j === C.i); el.setAttribute('aria-hidden', j !== C.i); });
+    dots.querySelectorAll('button').forEach(function (d, j) { d.setAttribute('aria-selected', j === C.i); });
+  }
+  function play() { clearInterval(C.t); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) C.t = setInterval(function () { go(C.i + 1); }, 5500); dots.classList.remove('paused'); }
+  function pause() { clearInterval(C.t); dots.classList.add('paused'); }
+  dots.querySelectorAll('button').forEach(function (d, j) { d.onclick = function () { go(j); play(); }; });
+  document.getElementById('bnPrev').onclick = function () { go(C.i - 1); play(); };
+  document.getElementById('bnNext').onclick = function () { go(C.i + 1); play(); };
+  var view = document.getElementById('bnView');
+  view.onmouseenter = pause; view.onmouseleave = play;
+  var x0 = null;
+  view.onpointerdown = function (e) { x0 = e.clientX; };
+  view.onpointerup = function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { var fwd = dx < 0; if (LD.isAr()) fwd = !fwd; go(C.i + (fwd ? 1 : -1)); play(); } };
+  view.ontouchstart = function (e) { x0 = e.touches[0].clientX; pause(); };
+  view.ontouchend = function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { var fwd = dx < 0; if (LD.isAr()) fwd = !fwd; go(C.i + (fwd ? 1 : -1)); } play(); };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else play(); });
+  go(C.i); play();
   // kids
   var sub = { girls: 'k.girls', boys: 'k.boys', baby: 'k.baby', outerwear: 'k.outer', shoes: 'k.shoes', orderin: 'k.orderin' };
   document.getElementById('kids').innerHTML = LD.CATS.map(function (c) {
